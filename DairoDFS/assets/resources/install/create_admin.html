@@ -1,38 +1,34 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template /include/head}}
     <title>创建管理员</title>
 </head>
-<body class="bg-login">
-<div class="text-center d-table" style="width: 100vw;height: 100vh;">
-    <div class="d-table-cell align-middle" style="padding: 0 100px">
-        <div class="d-inline-block border rounded bg-white p-3" style="max-width: 700px;min-width: 300px">
-            <span class="fs-4">创建管理员</span>
-            <form action="/api/install/create_admin">
+<body>
+<div class="auth-wrap">
+    <div class="login-card">
+        <h1 class="auth-title">创建管理员</h1>
+        <form action="/api/install/create_admin">
+            <div>
+                <input name="name" class="form-control mt-3" type="text" placeholder="用户名" autocomplete="off">
+            </div>
+            <div>
+                <input name="pwd" class="form-control mt-3" type="password" placeholder="密码" autocomplete="off">
+            </div>
+            <div>
+                <input id="repwd" class="form-control mt-3" type="password" placeholder="确认密码"
+                       autocomplete="off">
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="install-steps">8/8</div>
                 <div>
-                    <input name="name" class="form-control mt-3" type="text" placeholder="用户名" autocomplete="off">
+                    <button type="button" class="btn btn-outline-secondary"
+                            onclick="window.location.href='distributed.html'">上一步
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="onCreateClick()">创建</button>
                 </div>
-                <div>
-                    <input name="pwd" class="form-control mt-3" type="password" placeholder="密码" autocomplete="off">
-                </div>
-                <div>
-                    <input id="repwd" class="form-control mt-3" type="password" placeholder="确认密码"
-                           autocomplete="off">
-                </div>
-                <div class="d-flex justify-content-between mt-5">
-                    <div>
-                        8/8
-                    </div>
-                    <div>
-                        <button type="button" class="btn btn-primary"
-                                onclick="window.location.href='distributed.html'">上一步
-                        </button>
-                        <button type="button" class="btn btn-primary" onclick="onCreateClick()">创建</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 <script>

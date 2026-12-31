@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>我的分享</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
-    <div id="listDiv"></div>
-</div>
+<div id="listDiv" class="panel file-list"></div>
 
 <!--分享明细dialog-->
 {{template include/share_detail_dialog}}
@@ -22,27 +20,20 @@
     /**
      * 空文件夹时提示HTML
      */
-    const NO_FILE_HTML = `<div class="text-center fs-4" style="line-height: 150px;opacity: .2;">分享列表空空的</div>`
+    const NO_FILE_HTML = `<div class="list-empty">分享列表空空的</div>`
 
     /**
      * 获取文件列表部分的HTML
      */
     const itemHtml =
-           `<div class="d-flex align-items-center justify-content-between" data-index="{index}" file-item>
-                <div class="text-white" role="button">
-                    <div style="width: 50px;height: 50px;">
-                    {thumb}
-                    </div>
-                </div>
-                <div class="ms-2 {border} d-flex align-items-center" style="width:99999px;height: 60px;overflow: hidden" role="button">
-                    <div>
-                    <div class="text-nowrap">{title}</div>
-                    <div class="small"><span>{date}</span><i class="bi bi-dot"></i><span>{size}</span>{creator}</div>
-                    </div>
-                </div>
-                <div class="{border} px-2" style="height: 60px;line-height: 60px;" check-icon>
-                </div>
-            </div>`
+           `<div class="file-row" data-index="{index}" file-item>
+            <div class="file-thumb" role="button">{thumb}</div>
+            <div class="file-info" role="button">
+                <div>{title}</div>
+                <div class="file-meta"><span>{date}</span><i class="bi bi-dot"></i><span>{size}</span>{creator}</div>
+            </div>
+            <div class="file-check" check-icon></div>
+        </div>`
     $(function () {
         $.ajaxByData("/api/my_share/list").success(data => fillData(data)).get()
     })
@@ -60,18 +51,16 @@
         data.forEach(item => item.checked = false)
         dataList = data
         const $listDiv = $("#listDiv")
-        const lastIndex = data.length - 1
         data.forEach((item, index) => {
-            const border = index < lastIndex ? "border-bottom" : ""
             let thumb
             if (item.thumb) {
-                thumb = `<img src="/api/files/thumb_online/${item.thumb}?width=80&height=80" class="rounded" style="width: 50px;height: 50px;object-fit: cover;">`
+                thumb = `<img src="/api/files/thumb_online/${item.thumb}?width=80&height=80" alt="">`
             } else if (item.folderFlag) {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-folder-fill" style="font-size: 50px;color:#6FBEEA;"></i></div>`
+                thumb = `<i class="bi bi-folder-fill folder-icon"></i>`
             } else if (item.fileCount > 1) {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-file-earmark-fill" style="font-size: 50px; "></i></div>`
+                thumb = `<i class="bi bi-file-earmark-fill"></i>`
             } else {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-file-earmark-fill" style="font-size: 50px;"></i></div>`
+                thumb = `<i class="bi bi-file-earmark-fill"></i>`
             }
 
             $listDiv.append(
@@ -81,7 +70,6 @@
                     .replace("{size}", item.endDate)
                     .replace("{date}", item.date)
                     .replace("{creator}", item.creatorName ? `<i class="bi bi-dot"></i><span>${escapeHtml(item.creatorName)}创建</span>` : "")
-                    .replace(/{border}/g, border)
                     .replace(/{index}/g, index)
             )
         })

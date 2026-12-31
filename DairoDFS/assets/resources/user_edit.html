@@ -1,35 +1,35 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>用户编辑</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <form id="form" action="/api/user/edit">
         <input type="hidden" name="id">
         <div class="row">
-            <label class="col-2 col-form-label text-end">用户名</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">用户名</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="name" style="max-width: 160px" autocomplete="off">
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">密码</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">密码</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="pwd" type="password" style="max-width: 240px" autocomplete="off">
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">邮箱</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">邮箱</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="email" style="max-width: 240px" autocomplete="off">
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">状态</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">状态</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="state">
                     <option value="0">禁用</option>
                     <option value="1">启用</option>
@@ -37,8 +37,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">上传的文件</label>
-            <div class="col-10 pt-2">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">上传的文件</label>
+            <div class="col-sm-9 col-xl-10 pt-2">
                 <!-- 复选框没有勾选时浏览器不提交,所以不设置name,提交时单独传0或1 -->
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="handleThumb">
@@ -56,8 +56,8 @@
             </div>
         </div>
         <div class="row mt-2" id="videoCodecRow">
-            <label class="col-2 col-form-label text-end">视频编码</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">视频编码</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="videoCodec">
                     <option value="h265">H.265</option>
                     <option value="h264">H.264</option>
@@ -66,8 +66,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">创建日期</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">创建日期</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="date" style="max-width: 170px" autocomplete="off" disabled>
             </div>
         </div>

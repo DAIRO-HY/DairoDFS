@@ -77,7 +77,7 @@ Date.prototype.dateFormat = function (pattern = "yyyy-MM-dd hh:mm:ss") {
 }
 
 $(function () {
-    if ($(".navbar").length > 0) {
+    if ($(".app-sidebar").length > 0) {
         initTopBar();
     }
 });

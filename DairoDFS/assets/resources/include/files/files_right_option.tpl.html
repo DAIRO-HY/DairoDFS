@@ -1,57 +1,40 @@
-<style>
-    .content-menu {
-        min-width: 160px;
-        position: fixed;
-        overflow: hidden;
-    }
-
-    .content-menu > .content-menu-item {
-        line-height: 34px;
-        cursor: pointer;
-    }
-
-    .content-menu > .content-menu-item:hover {
-        background: #b0b0b0;
-    }
-</style>
-<div id="fileOptionPopGroup"
-     style="position: fixed;top: 0;left: 0;width: 100vw;height: 100vh;z-index: 9;background: #00000055;display: none;"
+<div id="fileOptionPopGroup" class="content-menu-mask"
      onclick="onFileOptionPopGroupClick()" oncontextmenu="onFileOptionPopGroupClick();return false;">
-    <div id="fileOptionPop" class="rounded content-menu shadow bg-content">
-        <div class="content-menu-item px-2" onclick="onFileUploadClick()"><i class="bi bi-cloud-upload"></i>&nbsp;&nbsp;上传文件
+    <div id="fileOptionPop" class="content-menu">
+        <div class="content-menu-item" onclick="onFileUploadClick()"><i class="bi bi-cloud-upload"></i>&nbsp;&nbsp;上传文件
         </div>
-        <div class="content-menu-item px-2" onclick="onFolderUploadClick()"><i class="bi bi-folder-symlink"></i>&nbsp;&nbsp;上传文件夹
+        <div class="content-menu-item" onclick="onFolderUploadClick()"><i class="bi bi-folder-symlink"></i>&nbsp;&nbsp;上传文件夹
         </div>
-        <div class="content-menu-item px-2" onclick="onCreateFolderClick()"><i class="bi bi-folder-plus"></i>&nbsp;&nbsp;新建文件夹
-        </div>
-        <hr class="m-0">
-        <div class="content-menu-item px-2" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选
-        </div>
-        <div class="content-menu-item px-2" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消
+        <div class="content-menu-item" onclick="onCreateFolderClick()"><i class="bi bi-folder-plus"></i>&nbsp;&nbsp;新建文件夹
         </div>
         <hr class="m-0">
-        <div class="content-menu-item px-2" onclick="reload()"><i class="bi bi-arrow-clockwise"></i>&nbsp;&nbsp;刷新
+        <div class="content-menu-item" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选
         </div>
-        <div class="content-menu-item px-2" onclick="onRenameClick()" show-by-1><i
+        <div class="content-menu-item" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消
+        </div>
+        <hr class="m-0">
+        <div class="content-menu-item" onclick="reload()"><i class="bi bi-arrow-clockwise"></i>&nbsp;&nbsp;刷新
+        </div>
+        <div class="content-menu-item" onclick="onRenameClick()" show-by-1><i
                 class="bi bi-pencil-square"></i>&nbsp;&nbsp;重命名
         </div>
-        <div class="content-menu-item px-2" onclick="onDownloadClick()" show-by-1-file><i
+        <div class="content-menu-item" onclick="onDownloadClick()" show-by-1-file><i
                 class="bi bi-download"></i>&nbsp;&nbsp;下载
         </div>
-        <div class="content-menu-item px-2" onclick="toClipboard(2)" show-by-checked><i class="bi bi-copy"></i>&nbsp;&nbsp;复制
+        <div class="content-menu-item" onclick="toClipboard(2)" show-by-checked><i class="bi bi-copy"></i>&nbsp;&nbsp;复制
         </div>
-        <div class="content-menu-item px-2" onclick="toClipboard(1)" show-by-checked><i class="bi bi-scissors"></i>&nbsp;&nbsp;剪切
+        <div class="content-menu-item" onclick="toClipboard(1)" show-by-checked><i class="bi bi-scissors"></i>&nbsp;&nbsp;剪切
         </div>
-        <div id="rightPasteBtn" class="content-menu-item px-2" onclick="onPasteClick()"><i
+        <div id="rightPasteBtn" class="content-menu-item" onclick="onPasteClick()"><i
                 class="bi bi-clipboard"></i>&nbsp;&nbsp;粘贴
         </div>
-        <div class="content-menu-item px-2" onclick="onDeleteClick()" show-by-checked><i class="bi bi-trash"></i>&nbsp;&nbsp;删除
+        <div class="content-menu-item" onclick="onDeleteClick()" show-by-checked><i class="bi bi-trash"></i>&nbsp;&nbsp;删除
         </div>
         <hr class="m-0">
-        <div class="content-menu-item px-2" onclick="showShareModal()" show-by-checked><i
+        <div class="content-menu-item" onclick="showShareModal()" show-by-checked><i
                 class="bi bi-share"></i>&nbsp;&nbsp;分享
         </div>
-        <div class="content-menu-item px-2" onclick="onPropertyClick()"><i class="bi bi-info-circle"></i>&nbsp;&nbsp;属性
+        <div class="content-menu-item" onclick="onPropertyClick()"><i class="bi bi-info-circle"></i>&nbsp;&nbsp;属性
         </div>
     </div>
 </div>

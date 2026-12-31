@@ -1,13 +1,13 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>用户</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
-    <div id="table"></div>
+<div class="m-3 panel form-panel">
+    <div id="table" class="table-scroll"></div>
 </div>
 <script>
     addContentBarBtn("添加", () => {

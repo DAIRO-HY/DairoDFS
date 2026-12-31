@@ -1,16 +1,16 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>配置</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <form id="form" action="/api/profile/update">
         <div class="row">
-            <label class="col-2 col-form-label text-end">缩略图尺寸</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">缩略图尺寸</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="thumbMaxSize" autocomplete="off">
                     <span class="input-group-text">像素</span>
@@ -18,8 +18,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">回收站保留</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">回收站保留</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="trashTimeout" autocomplete="off">
                     <span class="input-group-text">天</span>
@@ -27,8 +27,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">存储空间回收间隔</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">存储空间回收间隔</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="deleteStorageTimeout" autocomplete="off">
                     <span class="input-group-text">天</span>
@@ -36,8 +36,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">数据库备份天数</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">数据库备份天数</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="dbBackupExpireDay" autocomplete="off">
                     <span class="input-group-text">天</span>
@@ -45,8 +45,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">隔离区保留</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">隔离区保留</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="recycleKeepDays" autocomplete="off">
                     <span class="input-group-text">天</span>
@@ -55,8 +55,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">操作日志保存</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">操作日志保存</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group" style="width: 150px;">
                     <input class="form-control" name="operateLogDays" autocomplete="off">
                     <span class="input-group-text">天</span>
@@ -64,8 +64,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">补转已有视频</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">补转已有视频</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="compatBackfill">
                     <option value="false">关闭</option>
                     <option value="true">开启</option>
@@ -74,14 +74,14 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">存储目录</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">存储目录</label>
+            <div class="col-sm-9 col-xl-10">
                 <textarea class="form-control" name="folders" style="max-width: 550px"></textarea>
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">记录同步日志</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">记录同步日志</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="openSqlLog">
                     <option value="false">关闭</option>
                     <option value="true">开启</option>
@@ -89,8 +89,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">只读模式</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">只读模式</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="isReadOnly">
                     <option value="false">关闭</option>
                     <option value="true">开启</option>
@@ -98,8 +98,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">同步失败处理</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">同步失败处理</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="ignoreSyncError">
                     <option value="false">停止</option>
                     <option value="true">忽略</option>
@@ -107,8 +107,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">服务器编号</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">服务器编号</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="nodeNo">
                     <option value="0">0</option>
                     <option value="1">1</option>
@@ -125,14 +125,14 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">同步服务器URL</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">同步服务器URL</label>
+            <div class="col-sm-9 col-xl-10">
                 <textarea class="form-control" name="syncDomains" style="max-width: 550px"></textarea>
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">同步票据</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">同步票据</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="input-group">
                     <input class="form-control" name="token" style="max-width: 280px" disabled>
                     <button type="button" class="btn btn-primary" onclick="onMakeTokenClick()">生成</button>
@@ -140,8 +140,8 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">本机同步URL</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">本机同步URL</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" id="url" style="max-width: 550px" disabled>
             </div>
         </div>

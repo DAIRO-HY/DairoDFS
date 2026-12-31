@@ -1,30 +1,8 @@
-<div class="mx-3 mt-3 px-2 row g-0 rounded shadow bg-content-bar" style="line-height: 44px;">
-    <div class="col-10 col-sm-11 d-flex">
-        <div class="position-relative">
-            <div style="width: 62px">
-                <button class="btn btn-outline-primary rounded-circle p-0" onclick="openFolder('')"
-                        role="button"
-                        style="width: 26px;height: 26px;margin-top: -3px;">
-                    <i class="bi bi-house"></i>
-                </button>
-                <button class="btn btn-outline-primary rounded-circle p-0 ms-1" onclick="onBackClick()"
-                        role="button"
-                        style="width: 26px;height: 26px;margin-top: -3px;">
-                    <i class="bi bi-arrow-left-short"></i>
-                </button>
-            </div>
-            <div style="right: -17px; top: 4px;position: absolute; width: 17px;height: 36px;background: linear-gradient(to right,rgba(203,213,225,255),rgba(203,213,225,0))"></div>
-        </div>
-        <div id="pathNavbar" class="d-flex justify-content-end overflow-x-auto no-scrollbar text-nowrap ps-2">
-        </div>
-    </div>
-    <div class="col-2 col-sm-1 d-flex justify-content-end">
-        <button id="optionBtn" type="button"
-                class="btn btn-outline-primary rounded-circle p-0"
-                style="width: 32px;height: 32px;margin-top: 6px;">
-            <i class="bi bi-plus"></i>
-        </button>
-    </div>
+<div class="panel file-toolbar">
+    <button type="button" class="ibtn" onclick="openFolder('')" title="根目录" aria-label="根目录"><i class="bi bi-house"></i></button>
+    <button type="button" class="ibtn" onclick="onBackClick()" title="上一级" aria-label="上一级"><i class="bi bi-arrow-left"></i></button>
+    <div id="pathNavbar" class="path-nav no-scrollbar"></div>
+    <button id="optionBtn" type="button" class="ibtn accent" title="操作" aria-label="操作"><i class="bi bi-plus-lg"></i></button>
 </div>
 <script>
     $(function () {
@@ -41,7 +19,7 @@
         if (hasChecked) {
             $("#optionBtn").html(`<i class="bi bi-three-dots-vertical"></i>`)
         } else {
-            $("#optionBtn").html(`<i class="bi bi-plus"></i>`)
+            $("#optionBtn").html(`<i class="bi bi-plus-lg"></i>`)
         }
     }
 
@@ -67,6 +45,9 @@
                 .appendTo($pathNavbar)
                 .before(`<i class="bi bi-chevron-right"></i>`)
         })
+
+        //路径太长时显示末尾部分
+        $pathNavbar.scrollLeft($pathNavbar[0].scrollWidth)
     }
 
     /**

@@ -1,90 +1,70 @@
-<nav class="navbar navbar-expand-sm bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/">DairoDFS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/files.html">文件</a>
-                </li>
-                <li class="nav-item" main>
-                    <a class="nav-link" href="/sub_account_list.html">子账户</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/operate_log.html">操作日志</a>
-                </li>
-                <li class="nav-item" admin>
-                    <a class="nav-link" href="/user_list.html">用户</a>
-                </li>
-                <li class="nav-item" admin>
-                    <a class="nav-link" href="/profile.html">配置</a>
-                </li>
-                <li class="nav-item" admin>
-                    <a class="nav-link" href="/sync.html">同步</a>
-                </li>
-                <li class="nav-item" admin>
-                    <a class="nav-link" href="/advanced.html">高级</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/about.html">关于</a>
-                </li>
+<script>document.body.classList.add("app")</script>
+<header class="app-mobile-bar">
+    <a class="brand" href="/">
+        <span class="brand-mark"><img src="/static/img/logo-white.svg" alt="" width="24" height="24"></span>
+        <span class="brand-name">DAIRO-DFS</span>
+    </a>
+    <button class="ibtn" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar"
+            aria-controls="appSidebar" aria-label="打开菜单"><i class="bi bi-list"></i></button>
+</header>
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="主菜单">
+    <div class="sidebar-inner">
+        <div class="d-flex align-items-center justify-content-between">
+            <a class="brand" href="/">
+                <span class="brand-mark"><img src="/static/img/logo-white.svg" alt="" width="24" height="24"></span>
+                <span class="d-flex flex-column">
+                    <span class="brand-name">DAIRO-DFS</span>
+                    <span class="brand-ver" id="appVersion">&nbsp;</span>
+                </span>
+            </a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar"
+                    aria-label="关闭菜单"></button>
+        </div>
+        <nav class="side-nav">
+            <a class="side-link" href="/files.html" data-match="/files"><i class="bi bi-folder2-open"></i>文件</a>
+            <a class="side-link" href="/my_share.html" data-match="/my_share"><i class="bi bi-share"></i>我的分享</a>
+            <a class="side-link" href="/trash.html" data-match="/trash"><i class="bi bi-trash3"></i>垃圾箱</a>
+            <a class="side-link" href="/sub_account_list.html" data-match="/sub_account_" main><i class="bi bi-people"></i>子账户</a>
+            <a class="side-link" href="/operate_log.html" data-match="/operate_log"><i class="bi bi-journal-text"></i>操作日志</a>
+            <div class="side-group" admin>系统管理</div>
+            <a class="side-link" href="/user_list.html" data-match="/user_" admin><i class="bi bi-person-gear"></i>用户</a>
+            <a class="side-link" href="/profile.html" data-match="/profile" admin><i class="bi bi-sliders"></i>配置</a>
+            <a class="side-link" href="/sync.html" data-match="/sync" admin><i class="bi bi-arrow-repeat"></i>同步</a>
+            <a class="side-link" href="/advanced.html" data-match="/advanced" admin><i class="bi bi-tools"></i>高级</a>
+            <a class="side-link" href="/about.html" data-match="/about"><i class="bi bi-info-circle"></i>关于</a>
+        </nav>
+        <div class="side-bottom dropup">
+            <button type="button" class="user-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                <img id="loginAvatar" class="d-none" alt="">
+                <i id="loginIcon" class="bi bi-person-circle"></i>
+                <span id="loginName" class="text-truncate"></span>
+                <i class="bi bi-chevron-expand"></i>
+            </button>
+            <ul class="dropdown-menu w-100">
+                <li><a class="dropdown-item" href="/mine.html"><i class="bi bi-gear me-2"></i>设置</a></li>
+                <li><a class="dropdown-item" href="/modify_pwd.html"><i class="bi bi-shield-lock me-2"></i>修改密码</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="javascript:void(0);" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>退出</a></li>
             </ul>
-            <div class="dropdown text-start text-sm-end" style="width: 160px">
-                <button type="button"
-                        class="btn btn-link dropdown-toggle px-0"
-                        data-bs-toggle="dropdown">
-                    <img id="loginAvatar" class="rounded-circle me-1 d-none" style="width: 24px;height: 24px;object-fit: cover;" alt="">
-                    <i id="loginIcon" class="bi bi-person-fill me-1"></i><span id="loginName"></span>
-                </button>
-                <ul class="dropdown-menu">
-                    <li>
-                        <a class="dropdown-item" href="/my_share.html"><i
-                                class="bi bi-share me-2"></i>我的分享</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/trash.html"><i
-                                class="bi bi-trash2 me-2"></i>垃圾箱</a>
-                    </li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/mine.html">
-                            <i class="bi bi-gear me-2"></i>设置</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/modify_pwd.html"><i
-                                class="bi bi-shield-lock me-2"></i>修改密码</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="javascript:void(0);" onclick="logout()"><i
-                                class="bi bi-box-arrow-right me-2"></i>退出</a>
-                    </li>
-                </ul>
-            </div>
         </div>
     </div>
-</nav>
-<div class="mx-3 mt-3 px-3 row g-0 rounded shadow bg-content-bar" style="line-height: 44px;">
-    <div id="contentBarTitle" class="col-6 fs-5"></div>
-    <div id="contentBarBtnDiv" class="col-6 text-end" style="font-size: 0;">
-    </div>
+</aside>
+<div class="page-head">
+    <h1 id="contentBarTitle"></h1>
+    <div id="contentBarBtnDiv"></div>
 </div>
 <script>
 
-    //设置导航栏的标题
+    //设置页面标题
     document.getElementById("contentBarTitle").innerText = document.title
-    $(function () {
-        if (localStorage.getItem("isAdmin") !== "true") {//移除需要管理员权限的标签
-            $("li[admin]").remove()
-        }
-        if (localStorage.getItem("isSub") === "true") {//移除子账户不能使用的标签
-            $("li[main]").remove()
-        }
-    })
+
+    //在页面显示出来之前移除没有权限的菜单,避免闪一下
+    if (localStorage.getItem("isAdmin") !== "true") {//移除需要管理员权限的菜单
+        $("#appSidebar [admin]").remove()
+    }
+    if (localStorage.getItem("isSub") === "true") {//移除子账户不能使用的菜单
+        $("#appSidebar [main]").remove()
+    }
 
     function initTopBar() {
 
@@ -98,25 +78,26 @@
             }
         }).get()
 
-        //得到当前url路劲部分
-        const pathname = window.location.pathname;
-        const navLinkList = $(".nav-link")
-        for (let i = 0; i < navLinkList.length; i++) {
-            const href = navLinkList[i].getAttribute("href")
-            if (pathname.startsWith(href)) {
-                $(navLinkList[i]).addClass("active")
-                break;
+        //显示版本号
+        $.ajaxByData("/api/common/global").hide().success(data => $("#appVersion").text("v" + data.version)).get()
+
+        //高亮当前所在的菜单
+        const pathname = window.location.pathname
+        $(".side-link[data-match]").each((_, obj) => {
+            if (pathname.startsWith(obj.getAttribute("data-match"))) {
+                $(obj).addClass("active").attr("aria-current", "page")
             }
-        }
+        })
     }
 
     /**
-     * 在顶部导航栏添加按钮
+     * 在标题右侧添加按钮
      * @param title
      * @param event
      */
     function addContentBarBtn(title, event) {
-        const btn = $('<button class="btn btn-primary ms-2">' + title + '</button>')
+        const icon = title === "添加" ? '<i class="bi bi-plus-lg"></i>' : ""
+        const btn = $('<button type="button" class="btn btn-primary">' + icon + title + '</button>')
         btn.on("click", event);
         $("#contentBarBtnDiv").append(btn)
     }

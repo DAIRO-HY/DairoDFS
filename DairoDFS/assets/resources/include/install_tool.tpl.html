@@ -1,4 +1,4 @@
-<div id="downloadInfo" class="mt-3" style="display: none;">
+<div id="downloadInfo" style="display: none;">
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
         <div id="progressBar" class="progress-bar" style="width: 0"></div>
     </div>
@@ -7,16 +7,15 @@
         <div id="downloaded"></div>
     </div>
 </div>
-<div id="info" class="text-start p-2 mt-2"
-     style="background-color: black;color: white;width: 100%;height: 260px;border-radius: 6px;overflow-y: auto;white-space: pre-wrap;">
+<div id="info" class="install-log">
 </div>
-<div class="d-flex justify-content-between mt-3">
-    <div id="step"></div>
+<div class="d-flex justify-content-between align-items-center">
+    <div id="step" class="install-steps"></div>
     <div>
-        <button id="btnPrev" class="btn btn-primary">上一步</button>
+        <button id="btnPrev" class="btn btn-outline-secondary">上一步</button>
         <button id="btnInstall" class="btn btn-primary" onclick="onInstallClick()">安装</button>
         <button id="btnNext" class="btn btn-primary" disabled>下一步</button>
-        <button id="btnSkip" class="btn btn-primary">跳过</button>
+        <button id="btnSkip" class="btn btn-outline-secondary">跳过</button>
     </div>
 </div>
 <script>

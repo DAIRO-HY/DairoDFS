@@ -1,29 +1,22 @@
-<div id="fileListDiv" class="mx-3 mt-3 p-2 rounded shadow bg-content" style="min-height: 360px;padding-bottom: 60px!important;" onclick="uncheckAll();"></div>
+<div id="fileListDiv" class="panel file-list" onclick="uncheckAll();"></div>
 <script>
 
     /**
      * 垃圾箱为空时提示HTML
      */
-    const NO_FILE_HTML = `<div class="text-center fs-4" style="margin-top: 150px;opacity: .2;">垃圾箱空空的</div>`
+    const NO_FILE_HTML = `<div class="list-empty">垃圾箱空空的</div>`
 
     /**
      * 获取文件列表部分的HTML
      */
     const fileItemHtml =
-        `<div class="d-flex align-items-center justify-content-between" data-index="{index}" file-item>
-            <div class="text-white" role="button">
-                <div style="width: 50px;height: 50px;">
-                {thumb}
-                </div>
+        `<div class="file-row" data-index="{index}" file-item>
+            <div class="file-thumb" role="button">{thumb}</div>
+            <div class="file-info" role="button">
+                <div>{name}</div>
+                <div class="file-meta"><span>{date}</span>{size}</div>
             </div>
-            <div class="ms-2 {border} d-flex align-items-center" style="width:99999px;height: 60px;overflow: hidden" role="button">
-                <div>
-                <div class="text-nowrap">{name}</div>
-                <div class="small"><span>{date}</span><i class="bi bi-dot"></i><span>{size}</span></div>
-                </div>
-            </div>
-            <div class="{border} px-2" style="height: 60px;line-height: 60px;" check-icon>
-            </div>
+            <div class="file-check" check-icon></div>
         </div>`
 
     /**
@@ -63,24 +56,21 @@
             $fileListDiv.append(NO_FILE_HTML)
             return
         }
-        const lastIndex = data.length - 1
         data.forEach((item, index) => {
-            const border = index < lastIndex ? "border-bottom" : ""
             let thumb
             if (item.hasThumb) {
-                thumb = `<img src="/api/files/thumb_online/${item.id}?width=80&height=80" class="rounded" style="width: 50px;height: 50px;object-fit: cover;">`
+                thumb = `<img src="/api/files/thumb_online/${item.id}?width=80&height=80" alt="">`
             } else if (item.fileFlag) {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-file-earmark-fill" style="font-size: 50px;"></i></div>`
+                thumb = `<i class="bi bi-file-earmark-fill"></i>`
             } else {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-folder-fill" style="font-size: 50px;color:#6FBEEA;"></i></div>`
+                thumb = `<i class="bi bi-folder-fill folder-icon"></i>`
             }
             $fileListDiv.append(
                 fileItemHtml
                     .replace("{thumb}", thumb)
                     .replace("{name}", escapeHtml(item.name))
-                    .replace("{size}", item.fileFlag ? item.size.toDataSize() : "")
+                    .replace("{size}", item.fileFlag ? `<i class="bi bi-dot"></i><span>${item.size.toDataSize()}</span>` : "")
                     .replace("{date}", item.date)
-                    .replace(/{border}/g, border)
                     .replace(/{index}/g, index)
             )
         })

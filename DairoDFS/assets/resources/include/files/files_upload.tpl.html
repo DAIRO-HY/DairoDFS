@@ -1,9 +1,9 @@
 <section id="uploadInfoDiv" style="display: none;">
     <input id="uploadFile" type="file" onchange="onFileChange()" multiple hidden>
     <input id="uploadFolder" type="file" onchange="onFolderChange()" webkitdirectory multiple hidden>
-    <div class="mx-3 mt-3 rounded shadow bg-content">
+    <div class="mx-3 mt-3">
         <div onclick="onShowUploadFileListClick()" role="button">
-            <div class="progress bg-secondary position-relative"
+            <div class="progress position-relative"
                  role="progressbar"
                  aria-label="Animated striped example"
                  aria-valuenow="0"
@@ -25,7 +25,7 @@
         <i class="bi bi-chevron-compact-down"></i>
     </div>
     <section id="uploadListDiv" style="display: none;">
-        <div class="mx-3 mt-1 p-2 rounded shadow bg-content">
+        <div class="mx-3 mt-1 p-2 panel">
             <div id="uploadingTable"></div>
             <div id="retryDiv" class="mt-2 text-end" style="display: none;">
                 <button class="btn btn-primary" onclick="onRetryClick()">失败全部重试</button>

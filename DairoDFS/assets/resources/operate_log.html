@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>操作日志</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <form id="form" class="d-flex flex-wrap align-items-center" onsubmit="return false">
         <select class="form-select form-select-sm w-auto me-2 mb-2" name="userId">
             <option value="">全部操作人</option>
@@ -23,7 +23,7 @@
         <button type="button" class="btn btn-primary btn-sm mb-2" onclick="search(0)">查询</button>
     </form>
     <div class="table-responsive">
-        <table class="table table-bordered table-sm align-middle w-100 mb-2">
+        <table class="table table-bordered table-sm align-middle w-100 mb-2 log-table">
             <thead>
             <tr>
                 <th class="text-nowrap">时间</th>

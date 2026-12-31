@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>子账户编辑</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <form id="form" action="/api/sub_account/edit">
         <input type="hidden" name="id">
         <div class="row">
-            <label class="col-2 col-form-label text-end">用户名</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">用户名</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="name" style="max-width: 160px" autocomplete="off">
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">密码</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">密码</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="pwd" type="password" style="max-width: 240px" autocomplete="new-password">
                 <div class="form-text">8到32位,必须同时包含字母和数字</div>
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">昵称</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">昵称</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="nickname" style="max-width: 240px" autocomplete="off">
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">状态</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">状态</label>
+            <div class="col-sm-9 col-xl-10">
                 <select class="form-select w-auto" name="state">
                     <option value="0">禁用</option>
                     <option value="1">启用</option>
@@ -38,14 +38,14 @@
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">创建日期</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">创建日期</label>
+            <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="date" style="max-width: 170px" autocomplete="off" disabled>
             </div>
         </div>
         <div class="row mt-2">
-            <label class="col-2 col-form-label text-end">授权文件夹</label>
-            <div class="col-10">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">授权文件夹</label>
+            <div class="col-sm-9 col-xl-10">
                 <div class="form-text mt-0 mb-2">
                     子账户只能看到授权的文件夹,权限对文件夹里的所有内容生效;授权了子文件夹时,子文件夹使用自己的权限。
                 </div>
@@ -109,9 +109,9 @@
      * @param perms 权限
      */
     function addGrant(path, perms) {
-        const $item = $(`<div class="border rounded p-2 mb-2" grant-item>
+        const $item = $(`<div class="border rounded-3 p-2 mb-2" grant-item>
                             <div class="d-flex align-items-center">
-                                <i class="bi bi-folder-fill me-2" style="color:#6FBEEA;"></i>
+                                <i class="bi bi-folder-fill me-2" style="color:#38BDF8;"></i>
                                 <span class="text-truncate me-auto" grant-path></span>
                                 <button type="button" class="btn btn-link btn-sm" perm-quick="read">只读</button>
                                 <button type="button" class="btn btn-link btn-sm" perm-quick="all">完全控制</button>

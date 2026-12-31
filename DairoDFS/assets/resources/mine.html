@@ -1,12 +1,12 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>设置</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <form>
         <div class="d-flex align-items-center mb-2 ms-2">
             <img id="avatarImg" class="rounded-circle border d-none" style="width: 72px;height: 72px;object-fit: cover;" alt="">
@@ -67,7 +67,7 @@
                     <label class="col-4 col-form-label text-end">WEB路径</label>
                     <div class="col-8">
                         <div class="input-group">
-                            <input class="form-control" name="urlPath" style="width: 100px" disabled>
+                            <input class="form-control" name="urlPath" disabled>
                             <button class="btn btn-outline-secondary" type="button" onclick="onMakeUrlPathClick(1)">
                                 生成
                             </button>

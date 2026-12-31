@@ -1,31 +1,14 @@
-<style>
-    .content-menu {
-        min-width: 160px;
-        position: fixed;
-        overflow: hidden;
-    }
-
-    .content-menu > .content-menu-item {
-        line-height: 34px;
-        cursor: pointer;
-    }
-
-    .content-menu > .content-menu-item:hover {
-        background: #b0b0b0;
-    }
-</style>
-<div id="fileOptionPopGroup"
-     style="position: fixed;top: 0;left: 0;width: 100vw;height: 100vh;z-index: 9;background: #00000055;display: none;"
+<div id="fileOptionPopGroup" class="content-menu-mask"
      onclick="onFileOptionPopGroupClick()" oncontextmenu="onFileOptionPopGroupClick();return false;">
-    <div id="fileOptionPop" class="rounded content-menu shadow bg-content">
-        <div class="content-menu-item px-2" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选
+    <div id="fileOptionPop" class="content-menu">
+        <div class="content-menu-item" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选
         </div>
-        <div class="content-menu-item px-2" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消
+        <div class="content-menu-item" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消
         </div>
         <hr class="m-0">
-        <div class="content-menu-item px-2" onclick="onRecoverClick()"><i class="bi bi-bootstrap-reboot"></i>&nbsp;&nbsp;还原
+        <div class="content-menu-item" onclick="onRecoverClick()"><i class="bi bi-bootstrap-reboot"></i>&nbsp;&nbsp;还原
         </div>
-        <div class="content-menu-item px-2" onclick="onLogicDeleteClick()"><i class="bi bi-trash"></i>&nbsp;&nbsp;彻底删除
+        <div class="content-menu-item" onclick="onLogicDeleteClick()"><i class="bi bi-trash"></i>&nbsp;&nbsp;彻底删除
         </div>
     </div>
 </div>

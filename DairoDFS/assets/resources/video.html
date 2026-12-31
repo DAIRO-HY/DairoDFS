@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>视频播放</title>
@@ -9,8 +9,8 @@
         }
 
         .video-bar {
-            background: rgba(33, 37, 41, .95);
-            color: #fff;
+            background: rgba(8, 15, 27, .97);
+            border-bottom: 1px solid var(--np-line);
         }
 
         .video-name {
@@ -33,7 +33,7 @@
 
     <!-- 有流畅版和原画两个版本时才显示 -->
     <select class="form-select form-select-sm w-auto" id="quality" style="display: none" onchange="onQualityChange()"></select>
-    <a class="btn btn-sm btn-outline-light text-nowrap" id="download"><i class="bi bi-download"></i>&nbsp;下载原文件</a>
+    <a class="btn btn-sm btn-outline-primary text-nowrap" id="download"><i class="bi bi-download"></i>&nbsp;下载原文件</a>
 </div>
 <div class="alert alert-warning m-3" id="error" style="display: none"></div>
 <video id="player" controls autoplay playsinline></video>

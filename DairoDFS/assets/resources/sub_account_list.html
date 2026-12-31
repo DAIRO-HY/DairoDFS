@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>子账户</title>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="m-3 p-2 rounded shadow bg-content">
+<div class="m-3 panel form-panel">
     <div class="small text-secondary px-2">子账户只能访问你授权的文件夹,上传的文件属于你,删除子账户后文件仍然保留。</div>
-    <div id="table"></div>
+    <div id="table" class="table-scroll"></div>
 </div>
 <script>
     addContentBarBtn("添加", () => {

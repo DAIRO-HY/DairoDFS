@@ -1,96 +1,59 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>高级功能</title>
     <style>
-        .adv-card {
-            background: rgba(255, 255, 255, .55);
-            border-radius: .5rem;
-            padding: .9rem 1rem 1rem;
-        }
-
-        .adv-card-title {
-            font-weight: 600;
-            font-size: 1.05rem;
-        }
-
-        .adv-card-title > i {
-            margin-right: .45rem;
-        }
-
-        .adv-card-desc {
-            color: #6c757d;
-            font-size: .82rem;
-            margin: .15rem 0 .75rem;
-        }
-
-        .adv-btn-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: .5rem;
-        }
-
+        .adv-card { padding: 18px 20px; }
+        .adv-card-title { font-weight: 600; font-size: 17px; }
+        .adv-card-title > i { margin-right: .5rem; color: var(--np-cyan); }
+        .adv-card-desc { color: var(--np-muted); font-size: 13px; margin: 2px 0 14px; }
+        .adv-btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
         .adv-btn {
             display: flex;
             align-items: center;
             gap: .5rem;
             text-align: left;
-            background: #fff;
-            border: 1px solid #dee2e6;
-            font-size: .9rem;
+            color: var(--np-text);
+            background: var(--np-panel-2);
+            border: 1px solid var(--np-line);
+            border-radius: 10px;
+            font-size: 14px;
         }
-
-        .adv-btn > i {
-            font-size: 1.1rem;
-        }
-
-        .adv-btn:hover {
-            border-color: #86b7fe;
-            background: #f4f8ff;
-        }
+        .adv-btn > i { font-size: 1.1rem; }
+        .adv-btn:hover, .adv-btn:focus-visible { color: var(--np-text); border-color: var(--np-cyan); background: rgba(34, 211, 238, .06); }
 
         /* 执行操作 */
-        .adv-btn-action > i {
-            color: #0d6efd;
-        }
+        .adv-btn-action > i { color: var(--np-blue); }
 
         /* 只是查询,不修改数据 */
-        .adv-btn-query > i {
-            color: #198754;
-        }
+        .adv-btn-query > i { color: var(--np-green); }
 
         /* 影响较大的操作 */
-        .adv-btn-warn > i {
-            color: #fd7e14;
-        }
+        .adv-btn-warn > i { color: var(--np-amber); }
 
         /* 不能恢复的操作 */
-        .adv-btn-danger {
-            color: #dc3545;
-            border-color: #f1aeb5;
-        }
+        .adv-btn-danger { color: var(--np-red); border-color: rgba(248, 113, 113, .35); }
+        .adv-btn-danger:hover, .adv-btn-danger:focus-visible { color: var(--np-red); border-color: var(--np-red); background: rgba(248, 113, 113, .1); }
 
-        .adv-btn-danger:hover {
-            color: #fff;
-            background: #dc3545;
-            border-color: #dc3545;
-        }
+        /* 运行状态 */
+        .adv-state { max-width: 100%; word-break: break-all; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+        .adv-state > i { color: var(--np-cyan); }
     </style>
 </head>
 <body>
 {{template include/top-bar}}
-<div class="mx-3 mt-3 p-3 rounded shadow bg-content">
+<div class="m-3">
 
     <!-- 运行状态 -->
     <div class="d-flex flex-wrap gap-2 mb-3">
         <div class="alert alert-danger py-2 mb-0" id="validateErrFileDiv" style="display: none;">
             <i class="bi bi-shield-exclamation me-1"></i><span id="validateErrFile"></span>
         </div>
-        <div class="alert alert-primary py-2 mb-0"><i class="bi bi-activity me-1"></i>文件处理状态：<span id="fileHandling"></span></div>
-        <div class="alert alert-success py-2 mb-0"><i class="bi bi-clock-history me-1"></i><span id="recycleStorageTimerState"></span></div>
-        <div class="alert alert-info py-2 mb-0"><i class="bi bi-hdd-stack me-1"></i><span id="storageState"></span></div>
-        <div class="alert alert-secondary py-2 mb-0"><i class="bi bi-recycle me-1"></i><span id="recycleState"></span></div>
+        <div class="panel adv-state"><i class="bi bi-activity"></i>文件处理状态：<span id="fileHandling"></span></div>
+        <div class="panel adv-state"><i class="bi bi-clock-history"></i><span id="recycleStorageTimerState"></span></div>
+        <div class="panel adv-state"><i class="bi bi-hdd-stack"></i><span id="storageState"></span></div>
+        <div class="panel adv-state"><i class="bi bi-recycle"></i><span id="recycleState"></span></div>
     </div>
     <div class="alert alert-danger d-none" id="recycleBlockedDiv">
         <i class="bi bi-exclamation-octagon me-1"></i><span id="recycleBlocked"></span>
@@ -100,8 +63,8 @@
     <!-- 功能按钮(按分类) -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-4 g-3">
         <div class="col">
-            <div class="adv-card h-100">
-                <div class="adv-card-title"><i class="bi bi-gear-wide-connected text-primary"></i>文件处理</div>
+            <div class="panel adv-card h-100">
+                <div class="adv-card-title"><i class="bi bi-gear-wide-connected"></i>文件处理</div>
                 <div class="adv-card-desc">上传的文件生成属性、缩略图、转码等</div>
                 <div class="adv-btn-grid">
                 <button type="button" class="btn adv-btn adv-btn-action" onclick="onReHandleClick()" title="唤醒文件处理任务,处理还没有处理的文件">
@@ -120,8 +83,8 @@
             </div>
         </div>
         <div class="col">
-            <div class="adv-card h-100">
-                <div class="adv-card-title"><i class="bi bi-images text-success"></i>重新生成</div>
+            <div class="panel adv-card h-100">
+                <div class="adv-card-title"><i class="bi bi-images"></i>重新生成</div>
                 <div class="adv-card-desc">删除已经生成的内容,按账号当前的设置重新处理</div>
                 <div class="adv-btn-grid">
                 <button type="button" class="btn adv-btn adv-btn-action" onclick="onClearPropertyClick()" title="重新生成尺寸、拍摄时间、时长等文件属性">
@@ -143,8 +106,8 @@
             </div>
         </div>
         <div class="col">
-            <div class="adv-card h-100">
-                <div class="adv-card-title"><i class="bi bi-recycle text-warning"></i>存储空间回收</div>
+            <div class="panel adv-card h-100">
+                <div class="adv-card-title"><i class="bi bi-recycle"></i>存储空间回收</div>
                 <div class="adv-card-desc">彻底删除的文件 → 隔离区 → 从磁盘删除</div>
                 <div class="adv-btn-grid">
                 <button type="button" class="btn adv-btn adv-btn-query" onclick="onNotUseCountClick()" title="查询没有被使用的存储文件数量">
@@ -169,8 +132,8 @@
             </div>
         </div>
         <div class="col">
-            <div class="adv-card h-100">
-                <div class="adv-card-title"><i class="bi bi-hdd-stack text-info"></i>存储与数据</div>
+            <div class="panel adv-card h-100">
+                <div class="adv-card-title"><i class="bi bi-hdd-stack"></i>存储与数据</div>
                 <div class="adv-card-desc">检查存储文件,备份和恢复本机数据</div>
                 <div class="adv-btn-grid">
                 <button type="button" class="btn adv-btn adv-btn-query" onclick="onUsedSizeClick()" title="统计存储文件占用的空间">
@@ -194,8 +157,8 @@
     </div>
 
     <!-- 执行SQL,上面的查询按钮也会把SQL填到这里执行 -->
-    <div class="adv-card mt-3">
-        <div class="adv-card-title"><i class="bi bi-terminal text-dark"></i>执行SQL</div>
+    <div class="panel adv-card mt-3">
+        <div class="adv-card-title"><i class="bi bi-terminal"></i>执行SQL</div>
         <div class="adv-card-desc">直接操作数据库,不记录同步日志,请谨慎使用</div>
         <textarea class="form-control font-monospace" id="sql" rows="3"></textarea>
         <div class="text-end mt-2">
@@ -203,7 +166,7 @@
         </div>
         <div class="text-start">
             <div id="result"></div>
-            <div id="table"></div>
+            <div id="table" class="table-scroll"></div>
         </div>
     </div>
 </div>

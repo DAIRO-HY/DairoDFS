@@ -1,22 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>提取文件</title>
 </head>
-<body class="bg-login">
-<div class="text-center d-table" style="width: 100vw;height: 100vh;">
-    <div class="d-table-cell align-middle">
-        <div class="d-inline-block border rounded bg-white p-3" style="width: 300px;">
-            <div id="shareTitle" class="fs-5 text-break"></div>
-            <form>
-                <div>
-                    <input name="pwd" class="form-control mt-3" type="text" placeholder="请输入提取码"
-                           autocomplete="off">
-                </div>
-                <button type="button" class="btn btn-primary w-100 mt-4" onclick="onValidClick()">提取文件</button>
-            </form>
-        </div>
+<body>
+<div class="auth-wrap">
+    <div class="login-card">
+        <div id="shareTitle" class="fs-5 text-break text-center"></div>
+        <form>
+            <div>
+                <input name="pwd" class="form-control mt-3" type="text" placeholder="请输入提取码"
+                       autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-primary w-100 mt-4" onclick="onValidClick()">提取文件</button>
+        </form>
     </div>
 </div>
 <script>

@@ -1,81 +1,46 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     {{template include/head}}
     <title>提取文件</title>
-    <style>
-        .content-menu {
-            min-width: 160px;
-            position: fixed;
-            overflow: hidden;
-        }
-
-        .content-menu > .content-menu-item {
-            line-height: 34px;
-            cursor: pointer;
-        }
-
-        .content-menu > .content-menu-item:hover {
-            background: #b0b0b0;
-        }
-    </style>
 </head>
 <body>
-<nav class="navbar bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/">DairoDFS</a>
-        <a id="myFilesLink" class="nav-link text-white" href="/files.html" style="display: none;">我的文件</a>
-    </div>
-</nav>
-<div class="mx-3 mt-3 px-3 rounded shadow bg-content-bar" style="line-height: 44px;">
-    <span id="shareTitle" class="fs-5"></span>
+<header class="guest-bar">
+    <a class="brand" href="/">
+        <span class="brand-mark"><img src="/static/img/logo-white.svg" alt="" width="24" height="24"></span>
+        <span class="brand-name">DAIRO-DFS</span>
+    </a>
+    <a id="myFilesLink" class="btn btn-sm btn-outline-primary" href="/files.html" style="display: none;">我的文件</a>
+</header>
+<div class="page-head">
+    <h1 id="shareTitle" class="text-break"></h1>
 </div>
 
 <!--工具栏-->
-<div class="mx-3 mt-3 px-2 row g-0 rounded shadow bg-content-bar" style="line-height: 44px;">
-    <div class="col-10 col-sm-11 d-flex">
-        <div class="position-relative">
-            <div style="width: 62px">
-                <button class="btn btn-outline-primary rounded-circle p-0" onclick="openFolder('')"
-                        role="button" style="width: 26px;height: 26px;margin-top: -3px;">
-                    <i class="bi bi-house"></i>
-                </button>
-                <button class="btn btn-outline-primary rounded-circle p-0 ms-1" onclick="onBackClick()"
-                        role="button" style="width: 26px;height: 26px;margin-top: -3px;">
-                    <i class="bi bi-arrow-left-short"></i>
-                </button>
-            </div>
-        </div>
-        <div id="pathNavbar" class="d-flex justify-content-end overflow-x-auto no-scrollbar text-nowrap ps-2">
-        </div>
-    </div>
-    <div class="col-2 col-sm-1 d-flex justify-content-end">
-        <button id="optionBtn" type="button" class="btn btn-outline-primary rounded-circle p-0"
-                style="width: 32px;height: 32px;margin-top: 6px;">
-            <i class="bi bi-three-dots-vertical"></i>
-        </button>
-    </div>
+<div class="panel file-toolbar">
+    <button type="button" class="ibtn" onclick="openFolder('')" title="根目录" aria-label="根目录"><i class="bi bi-house"></i></button>
+    <button type="button" class="ibtn" onclick="onBackClick()" title="上一级" aria-label="上一级"><i class="bi bi-arrow-left"></i></button>
+    <div id="pathNavbar" class="path-nav no-scrollbar"></div>
+    <button id="optionBtn" type="button" class="ibtn accent" title="操作" aria-label="操作"><i class="bi bi-three-dots-vertical"></i></button>
 </div>
 
 <!--文件列表-->
-<div id="fileListDiv" class="mx-3 mt-3 p-2 rounded shadow bg-content"
-     style="min-height: 360px;padding-bottom: 60px!important;" onclick="uncheckAll();"></div>
+<div id="fileListDiv" class="panel file-list" onclick="uncheckAll();"></div>
 
 <!--右键菜单-->
-<div id="fileOptionPopGroup"
-     style="position: fixed;top: 0;left: 0;width: 100vw;height: 100vh;z-index: 9;background: #00000055;display: none;"
+<div id="fileOptionPopGroup" class="content-menu-mask"
      onclick="onFileOptionPopGroupClick()" oncontextmenu="onFileOptionPopGroupClick();return false;">
-    <div id="fileOptionPop" class="rounded content-menu shadow bg-content">
-        <div class="content-menu-item px-2" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选</div>
-        <div class="content-menu-item px-2" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消</div>
+    <div id="fileOptionPop" class="content-menu">
+        <div class="content-menu-item" onclick="checkAll()"><i class="bi bi-check-all"></i>&nbsp;&nbsp;全选</div>
+        <div class="content-menu-item" onclick="uncheckAll()"><i class="bi bi-x-square"></i>&nbsp;&nbsp;全取消</div>
         <hr class="m-0">
-        <div class="content-menu-item px-2" onclick="onDownloadClick()" show-by-1-file><i
+        <div class="content-menu-item" onclick="onDownloadClick()" show-by-1-file><i
                 class="bi bi-download"></i>&nbsp;&nbsp;下载
         </div>
-        <div class="content-menu-item px-2" onclick="onSaveToClick()" show-by-checked show-by-login><i
+        <div class="content-menu-item" onclick="onSaveToClick()" show-by-checked show-by-login><i
                 class="bi bi-save"></i>&nbsp;&nbsp;转存
         </div>
-        <div class="content-menu-item px-2" onclick="location.href='/login.html'" show-by-not-login><i
+        <div class="content-menu-item" onclick="location.href='/login.html'" show-by-not-login><i
                 class="bi bi-box-arrow-in-right"></i>&nbsp;&nbsp;登录后转存
         </div>
     </div>
@@ -99,23 +64,19 @@
     /**
      * 空文件夹时提示HTML
      */
-    const NO_FILE_HTML = `<div class="text-center fs-4" style="margin-top: 150px;opacity: .2;">文件夹空空的</div>`
+    const NO_FILE_HTML = `<div class="list-empty">文件夹空空的</div>`
 
     /**
      * 文件列表项的HTML
      */
     const fileItemHtml =
-        `<div class="d-flex align-items-center justify-content-between" data-index="{index}" file-item>
-            <div class="text-white" role="button">
-                <div style="width: 50px;height: 50px;">{thumb}</div>
+        `<div class="file-row" data-index="{index}" file-item>
+            <div class="file-thumb" role="button">{thumb}</div>
+            <div class="file-info" role="button">
+                <div>{name}</div>
+                <div class="file-meta"><span>{date}</span>{size}</div>
             </div>
-            <div class="ms-2 {border} d-flex align-items-center" style="width:99999px;height: 60px;overflow: hidden" role="button">
-                <div>
-                <div class="text-nowrap">{name}</div>
-                <div class="small"><span>{date}</span><i class="bi bi-dot"></i><span>{size}</span></div>
-                </div>
-            </div>
-            <div class="{border} px-2" style="height: 60px;line-height: 60px;" check-icon></div>
+            <div class="file-check" check-icon></div>
         </div>`
 
     /**
@@ -163,7 +124,7 @@
      * 显示错误信息(分享不存在、已过期等)
      */
     function showError(msg) {
-        $("#fileListDiv").html(`<div class="text-center fs-4" style="margin-top: 150px;opacity: .5;"></div>`)
+        $("#fileListDiv").html(`<div class="list-empty"></div>`)
             .find("div").text(msg)
     }
 
@@ -248,6 +209,9 @@
                 .appendTo($pathNavbar)
                 .before(`<i class="bi bi-chevron-right"></i>`)
         })
+
+        //路径太长时显示末尾部分
+        $pathNavbar.scrollLeft($pathNavbar[0].scrollWidth)
     }
 
     /**
@@ -260,24 +224,21 @@
             $fileListDiv.append(NO_FILE_HTML)
             return
         }
-        const lastIndex = data.length - 1
         data.forEach((item, index) => {
-            const border = index < lastIndex ? "border-bottom" : ""
             let thumb
             if (item.hasThumb) {
-                thumb = `<img src="${shareApi}/thumb/${pathUrl(item.name)}" class="rounded" style="width: 50px;height: 50px;object-fit: cover;">`
+                thumb = `<img src="${shareApi}/thumb/${pathUrl(item.name)}" alt="">`
             } else if (item.fileFlag) {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-file-earmark-fill" style="font-size: 50px;"></i></div>`
+                thumb = `<i class="bi bi-file-earmark-fill"></i>`
             } else {
-                thumb = `<div class="d-flex align-items-center" style="width: 50px;height: 50px;"><i class="bi bi-folder-fill" style="font-size: 50px;color:#6FBEEA;"></i></div>`
+                thumb = `<i class="bi bi-folder-fill folder-icon"></i>`
             }
             $fileListDiv.append(
                 fileItemHtml
                     .replace("{thumb}", thumb)
                     .replace("{name}", escapeHtml(item.name))
-                    .replace("{size}", item.fileFlag ? item.size.toDataSize() : "")
+                    .replace("{size}", item.fileFlag ? `<i class="bi bi-dot"></i><span>${item.size.toDataSize()}</span>` : "")
                     .replace("{date}", new Date(item.date).dateFormat())
-                    .replace(/{border}/g, border)
                     .replace(/{index}/g, index)
             )
         })
