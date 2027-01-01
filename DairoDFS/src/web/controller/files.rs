@@ -401,7 +401,11 @@ pub async fn extra(login: Ext<LoginUser>, id: i64, extra: String, headers: &Head
     let Some(extra_file) = dfs_file_dao::select_extra(&mut ctx, id, &extra).await? else {
         return Err(BizError::not_found());
     };
-    let stream = file_stream(&extra_file, headers).await?;
+    let mut stream = file_stream(&extra_file, headers).await?;
+    if file_handle_service::is_raw(&file.ext) {
+        //CR3的预览图和缩略图,重新上传JPG之后会变
+        stream = stream.set_header("cache-control", RAW_CACHE_CONTROL);
+    }
     if extra != "thumb" {
         //预览图、转码后的视频等也算打开了文件,缩略图不记录
         operate_log_service::add_open(&login, &file, Some(serde_json::json!({"extra": extra}))).await;
@@ -415,12 +419,15 @@ pub async fn thumb(login: Ext<LoginUser>, id: i64, headers: &HeaderMap) -> Resul
     extra(login, id, "thumb".to_string(), headers).await
 }
 
+/// CR3的图片的缓存方式:浏览器每次都要确认有没有变化,没有变化时返回304,不重新传输
+const RAW_CACHE_CONTROL: &str = "private, no-cache";
+
 /// 在线生成缩略图同时只允许一个,避免大量请求时占满CPU和内存
 /// 排队中的请求被客户端取消(断开连接)时,请求直接被丢弃,不再排队
 static THUMB_ONLINE_LOCK: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
 
 /// 在线生成缩略图的目标尺寸
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum ThumbTarget {
 
     // 按比例缩放,最大边
@@ -486,8 +493,9 @@ pub async fn thumb_online(
         return Err(BizError::not_found());
     }
     check_file(&mut ctx, &login, &file, perm::VIEW).await?;
-    let thumb_path = match dfs_file_dao::select_extra(&mut ctx, id, "thumb").await? {
-        Some(thumb) => Some(storage_file_dao::select_one(&mut ctx, thumb.storageId).await?.path),
+    let thumb_storage_id = dfs_file_dao::select_extra(&mut ctx, id, "thumb").await?.map(|it| it.storageId);
+    let thumb_path = match thumb_storage_id {
+        Some(storage_id) => Some(storage_file_dao::select_one(&mut ctx, storage_id).await?.path),
         None => None,
     };
     let full_storage_id = if media::is_image(&file.ext) {
@@ -502,6 +510,16 @@ pub async fn thumb_online(
     };
     if thumb_path.is_none() && full_path.is_none() {
         return Err(BizError::not_found());
+    }
+
+    //CR3的图片重新上传JPG之后会变,浏览器每次都要确认,所以ETag按使用的存储文件计算,没有变化时不用重新生成
+    let raw_etag = file_handle_service::is_raw(&file.ext)
+        .then(|| format!("\"{:x}\"", md5::compute(format!("{:?},{:?},{:?}", thumb_storage_id, full_storage_id, target))));
+    if let Some(etag) = raw_etag.as_ref().filter(|it| request_util::not_modified(headers, it)) {
+        return Ok(Raw::new(Vec::new())
+            .status(StatusCode::NOT_MODIFIED)
+            .header("etag", etag.clone())
+            .header("cache-control", RAW_CACHE_CONTROL));
     }
 
     //排队时还没有读取图片,排队的请求不占内存
@@ -523,7 +541,8 @@ pub async fn thumb_online(
     .map_err(BizError::msg)?;
 
     //ETag按生成的图片计算,生成的结果变了(比如参数或编码器变了)ETag也会变
-    let etag = format!("\"{:x}\"", md5::compute(&data));
+    let cache_control = if raw_etag.is_some() { RAW_CACHE_CONTROL } else { "private, max-age=31536000, immutable" };
+    let etag = raw_etag.unwrap_or_else(|| format!("\"{:x}\"", md5::compute(&data)));
     let size = data.len() as u64;
     let mut raw = if request_util::not_modified(headers, &etag) {
         Raw::new(Vec::new()).status(StatusCode::NOT_MODIFIED)
@@ -544,7 +563,7 @@ pub async fn thumb_online(
         .header("content-type", "image/jpeg")
         .header("accept-ranges", "bytes")
         .header("etag", etag)
-        .header("cache-control", "private, max-age=31536000, immutable");
+        .header("cache-control", cache_control);
     if let Some(name) = name.filter(|it| !it.is_empty()) {
         raw = raw.header("content-disposition", hyperoute_core::content_disposition("attachment", &name));
     }

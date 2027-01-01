@@ -177,12 +177,16 @@ pub async fn remap_dfs_file(ctx: &mut DbContext, parent_id: i64, storage_id: i64
 /// 每台服务器都按同样的规则处理,结果一样:
 /// - 都是文件夹: 保留ID小的(先创建的),另一个文件夹下的内容移过来,它的ID记录为被合并
 /// - 都是附属文件: 保留ID小的,但是作为CR3预览图的JPG是上传的原件,优先保留
+///   CR3的JPG和缩略图可以替换,都是上传的JPG或者都是缩略图时,保留ID大的(后上传的)
 /// - 都是文件: ID大的(比较新的)作为当前版本,另一个设置为历史版本
 /// - 一个是文件一个是文件夹: 无法同步,需要人工处理
 pub async fn dfs_file(ctx: &mut DbContext, info: &SyncInfo, row: &DfsFileRow) -> Result<DfsFileAction, String> {
     if row.is_history || row.is_deleted {
         //历史版本和已经删除的文件不会冲突
         return Ok(DfsFileAction::Insert);
+    }
+    if is_merged_jpg(ctx, row).await? {
+        return Ok(DfsFileAction::Skip);
     }
     let Some(exists) = dfs_file_dao::select_by_parent_id_and_name(&mut *ctx, row.user_id, row.parent_id, &row.name)
         .await
@@ -205,7 +209,13 @@ pub async fn dfs_file(ctx: &mut DbContext, info: &SyncInfo, row: &DfsFileRow) ->
     if row.storage_id > 0 && exists.storageId > 0 {
         if row.is_extra || exists.isExtra == 1 {
             let exists_is_jpg = exists.isExtra == 1 && file_handle_service::is_raw_jpg(&exists.name, &exists.ext);
-            let keep_row = if row.is_raw_jpg == exists_is_jpg { row.id < exists.id } else { row.is_raw_jpg };
+            let keep_row = if row.is_raw_jpg != exists_is_jpg {
+                row.is_raw_jpg
+            } else if row.is_raw_jpg || (row.name == "thumb" && is_raw_file(ctx, row.parent_id).await) {
+                row.id > exists.id
+            } else {
+                row.id < exists.id
+            };
             if keep_row {
                 table_data::execute(ctx, "delete from dfs_file where id = ?", &[exists.id.into()]).await.map_err(err)?;
                 return Ok(DfsFileAction::Insert);
@@ -220,6 +230,30 @@ pub async fn dfs_file(ctx: &mut DbContext, info: &SyncInfo, row: &DfsFileRow) ->
         return Ok(DfsFileAction::InsertAsHistory);
     }
     Err(conflict_msg(ctx, info, row.user_id, exists.id).await)
+}
+
+/// 是否是可以关联JPG的RAW图片(CR3)
+async fn is_raw_file(ctx: &mut DbContext, id: i64) -> bool {
+    dfs_file_dao::select_one(&mut *ctx, id).await.is_ok_and(|it| file_handle_service::is_raw(&it.ext))
+}
+
+/// 是否是本机已经合并到CR3的JPG(自己的记录已经删除)
+/// 主机还没有执行删除时,全量同步会把这条记录再同步过来,不能再添加
+async fn is_merged_jpg(ctx: &mut DbContext, row: &DfsFileRow) -> Result<bool, String> {
+    let err = |e: sqlx::Error| e.to_string();
+    if row.is_extra || row.storage_id == 0 || !file_handle_service::is_raw_jpg("preview", &file_util::file_ext(&row.name)) {
+        return Ok(false);
+    }
+    if table_data::select(ctx, "select id from dfs_file_delete where id = ?", &[row.id.into()]).await.map_err(err)?.is_empty() {
+        return Ok(false);
+    }
+    let stem = row.name.rsplit_once('.').map(|it| it.0).unwrap_or_default();
+    let raw = dfs_file_dao::select_by_parent_id_and_name(&mut *ctx, row.user_id, row.parent_id, &format!("{}.cr3", stem)).await.map_err(err)?;
+    let Some(raw) = raw else {
+        return Ok(false);
+    };
+    let preview = dfs_file_dao::select_extra(&mut *ctx, raw.id, "preview").await.map_err(err)?;
+    Ok(preview.is_some_and(|it| file_handle_service::is_raw_jpg(&it.name, &it.ext)))
 }
 
 /// 同名的文件和文件夹冲突时的提示

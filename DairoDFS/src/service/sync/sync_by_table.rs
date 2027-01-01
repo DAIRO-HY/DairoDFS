@@ -76,6 +76,7 @@ async fn sync_by_info(info: &SyncInfo) -> Result<(), String> {
     //重新同步一次合并记录,把本机引用了被合并掉的ID的数据都换成保留下来的ID
     changed |= sync_table(info, "sync_alias").await?;
     changed |= apply_alias().await?;
+    changed |= remove_replaced().await?;
 
     //还没有执行的这台主机的日志,修改已经包含在全量同步的数据里了
     sql_log_dao::delete_not_run_by_source(&mut lib_db::get_context(), &info.url)
@@ -160,6 +161,35 @@ async fn apply_alias() -> Result<bool, String> {
     Ok(changed)
 }
 
+/// 删除已经合并到CR3的JPG的记录,以及已经被替换的附属文件
+/// 全量同步会跳过还没有执行的日志,其中的删除没有执行,这些记录就会留在本机(同时也在彻底删除表里)
+/// 只处理这两种记录:附属文件所属的文件也在彻底删除表里时,是整个文件被删除,不在这里处理
+/// - return 本机的数据是否有变化
+async fn remove_replaced() -> Result<bool, String> {
+    let err = |e: sqlx::Error| e.to_string();
+    let mut ctx = lib_db::get_context();
+    ctx.begin_immediate().await.map_err(err)?;
+    let rows = table_data::select(
+        &mut ctx,
+        "select df.id from dfs_file_delete as del cross join dfs_file as df on df.id = del.id
+         where (df.isExtra = 1 and not exists(select 1 from dfs_file_delete where id = df.parentId))
+            or (df.isExtra = 0 and df.ext in ('jpg', 'jpeg') and exists(
+                select 1 from dfs_file as raw
+                join dfs_file as preview on preview.parentId = raw.id and preview.isExtra = 1 and preview.name = 'preview' and preview.ext in ('jpg', 'jpeg')
+                where raw.parentId = df.parentId and raw.isExtra = 0 and raw.isHistory = 0
+                  and raw.name = substr(df.name, 1, length(df.name) - length(df.ext)) || 'cr3'))",
+        &[],
+    )
+    .await
+    .map_err(err)?;
+    for row in &rows {
+        let id = row.get("id").and_then(|it| it.as_i64()).unwrap_or(0);
+        table_data::execute(&mut ctx, "delete from dfs_file where id = ? or (parentId = ? and isExtra = 1)", &[id.into(), id.into()]).await.map_err(err)?;
+    }
+    ctx.commit().await.map_err(err)?;
+    Ok(!rows.is_empty())
+}
+
 /// 同步一行数据,本机已经存在时对比数据是否一致
 /// - return 本机的数据是否有变化
 async fn insert_row(info: &SyncInfo, table: &str, mut row: Map<String, Value>) -> Result<bool, String> {
@@ -224,7 +254,8 @@ async fn insert_row(info: &SyncInfo, table: &str, mut row: Map<String, Value>) -
         return ctx.commit().await.map(|_| true).map_err(err);
     }
     let mut exists = exists.unwrap();
-    if table == "storage_file" || table == "sync_alias" {
+    if table == "storage_file" || table == "sync_alias" || table == "dfs_file_delete" {
+        //两台服务器都删除了同一个文件时,删除时间不一样,这个时间只用来回收本机的存储文件,不需要对比
         //存储路径是本机的路径;合并记录在每台服务器上都一样(只有合并时间不同),不需要对比
         return ctx.commit().await.map(|_| false).map_err(err);
     }

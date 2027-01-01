@@ -114,10 +114,11 @@ async fn select_sibling(file: &DfsFile, ext: &str) -> Result<Option<DfsFile>, St
     Ok(sibling.filter(|it| it.storageId > 0))
 }
 
-/// 拍摄时间相同时,将JPG作为CR3的预览图,删除之前从CR3里提取的预览图和缩略图,以及JPG自己的记录
+/// 拍摄时间相同时,将JPG作为CR3的预览图,删除之前的预览图和缩略图,以及JPG自己的记录
+/// 之前的预览图不管是从CR3里提取的,还是以前上传的JPG(比如修图之后重新上传),都替换成新的
 /// - return 是否成功,不对应时返回false
 async fn link(raw: &DfsFile, raw_path: &Path, jpg: &DfsFile, jpg_path: &Path, options: &HandleOptions) -> Result<bool, String> {
-    if !can_link(&mut lib_db::get_context(), raw, jpg).await? {
+    if has_history(&mut lib_db::get_context(), jpg).await? {
         return Ok(false);
     }
     let raw_time = raw_util::capture_time(raw_path).await?;
@@ -158,7 +159,7 @@ async fn link(raw: &DfsFile, raw_path: &Path, jpg: &DfsFile, jpg_path: &Path, op
             return Ok(false);
         }
     }
-    if !can_link(&mut ctx, raw, jpg).await? {
+    if has_history(&mut ctx, jpg).await? {
         return Ok(false);
     }
     replace(&mut ctx, raw, PREVIEW_NAME, &jpg.ext, jpg.storageId, jpg.size).await?;
@@ -172,18 +173,10 @@ async fn link(raw: &DfsFile, raw_path: &Path, jpg: &DfsFile, jpg_path: &Path, op
     Ok(true)
 }
 
-/// 关联之后会不会丢失上传的文件:
-/// - CR3已经有另一张上传的JPG(比如修图之后导出的同名JPG),替换会丢掉原来的
-/// - JPG有历史版本,删除JPG的记录之后历史版本就看不到了
-///
-/// 这两种情况不关联,JPG正常显示在列表里
-async fn can_link(ctx: &mut DbContext, raw: &DfsFile, jpg: &DfsFile) -> Result<bool, String> {
-    let preview = dfs_file_dao::select_extra(&mut *ctx, raw.id, PREVIEW_NAME).await.map_err(|e| e.to_string())?;
-    if preview.is_some_and(|it| is_raw_jpg(&it.name, &it.ext) && it.storageId != jpg.storageId) {
-        return Ok(false);
-    }
+/// JPG是否有历史版本,有时不关联,否则删除JPG的记录之后历史版本就看不到了
+async fn has_history(ctx: &mut DbContext, jpg: &DfsFile) -> Result<bool, String> {
     let history = dfs_file_dao::select_history(&mut *ctx, jpg.userId, jpg.parentId, &jpg.name).await.map_err(|e| e.to_string())?;
-    Ok(history.is_empty())
+    Ok(!history.is_empty())
 }
 
 /// 替换附属文件

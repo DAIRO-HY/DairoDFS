@@ -123,6 +123,15 @@ class Env:
         with urllib.request.urlopen(req) as res:
             return res.read()
 
+    def fetch(self, path, etag=None):
+        """返回(状态码, ETag, 缓存方式)"""
+        headers = {"Authorization": "Bearer " + self.dfs.token, **({"If-None-Match": etag} if etag else {})}
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.dfs.url + path, headers=headers)) as res:
+                return res.status, res.headers["etag"], res.headers["cache-control"]
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers["etag"], err.headers["cache-control"]
+
     def extra(self, fid, name):
         return self.get(f"/api/files/extra/{fid}/{name}")
 
@@ -206,10 +215,18 @@ def run(e, tmp):
     e.upload("/d2/A.JPG", jpg(tmp, BLUE))
     e.upload("/d1/B.JPG", jpg(tmp, BLUE))
     check("文件夹不同、文件名不同:都显示", e.names("/d1") == ["A.CR3", "B.JPG"] and e.names("/d2") == ["A.JPG"] and e.color(raw3, "preview") == "red")
-    other = jpg(tmp, GREEN)
-    e.upload("/a/IMG_1.JPG", other)
-    check("已经有JPG时上传内容不同的JPG(如修图后导出):原来的不丢,新的正常显示",
-          e.names("/a") == ["IMG_1.CR3", "IMG_1.JPG"] and e.extra(raw, "preview") == data, e.names("/a"))
+    edited = jpg(tmp, GREEN, size=(320, 240))
+    urls = [f"/api/files/extra/{raw}/preview", f"/api/files/thumb/{raw}", f"/api/files/thumb_online/{raw}?width=80&height=80"]
+    tags = [e.fetch(it) for it in urls]
+    check("浏览器每次都确认CR3的图片有没有变化,没有变化时返回304", all(it[2] == "private, no-cache" for it in tags)
+          and all(e.fetch(url, it[1])[0] == 304 for url, it in zip(urls, tags)), tags)
+    e.upload("/a/IMG_1.JPG", edited)
+    check("修图后重新上传JPG(拍摄时间不变):预览图和缩略图换成新的,仍然只有三条记录", e.names("/a") == ["IMG_1.CR3"] and count_rows(e, "a") == 3
+          and e.extra(raw, "preview") == edited and e.color(raw, "thumb") == "green", (e.names("/a"), count_rows(e, "a")))
+    check("替换之后浏览器能得到新的图片", all(e.fetch(url, it[1])[0] == 200 for url, it in zip(urls, tags)))
+    check("原来的JPG不再算已经上传", e.exists(edited) and not e.exists(data))
+    e.upload("/a/IMG_1.JPG", jpg(tmp, BLUE, "2024:07:14 16:38:53"))
+    check("拍摄时间不同的JPG不替换", e.names("/a") == ["IMG_1.CR3", "IMG_1.JPG"] and e.extra(raw, "preview") == edited)
     e.upload("/h/A.JPG", jpg(tmp, GREEN))
     e.upload("/h/A.JPG", jpg(tmp, BLUE))
     e.upload("/h/A.CR3", cr3(tmp))
