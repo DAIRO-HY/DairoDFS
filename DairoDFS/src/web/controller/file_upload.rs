@@ -140,7 +140,14 @@ pub async fn exists(login: Ext<LoginUser>, md5: String) -> Result<bool, BizError
 
     //子账户只检查自己能看到的文件
     let mut scope = Scope::load(&mut ctx, &login).await?;
-    for it in dfs_file_dao::select_by_md5(&mut ctx, login.owner_id, &md5).await? {
+    for mut it in dfs_file_dao::select_by_md5(&mut ctx, login.owner_id, &md5).await? {
+        if it.isExtra == 1 {
+            //已经作为CR3预览图的JPG,按CR3判断
+            it = dfs_file_dao::select_one(&mut ctx, it.parentId).await?;
+            if it.isHistory == 1 || it.deleteDate.is_some() {
+                continue;
+            }
+        }
         if dfs_file_service::in_deleted_folder(&mut ctx, &it).await? {
             //在回收站里的文件夹下面,回收站到期后会被删除,不能当作已经存在
             continue;

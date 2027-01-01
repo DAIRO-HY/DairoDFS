@@ -248,11 +248,11 @@
     }
 
     /**
-     * 重新生成预览图片
+     * 重新生成预览图片(扩展名是jpg的预览图是和CR3一起上传的原件,不能删除)
      */
     function onDeletePreviewClick() {
         if (confirm("确定要重新生成预览图片")) {
-            $("#sql").val("delete from dfs_file where isExtra = 1 and name = 'preview';update dfs_file set state = 0 where storageId > 0 and isExtra = 0")
+            $("#sql").val("delete from dfs_file where isExtra = 1 and name = 'preview' and ext not in ('jpg', 'jpeg');update dfs_file set state = 0 where storageId > 0 and isExtra = 0")
             onExecClick()
         }
     }
@@ -268,11 +268,11 @@
     }
 
     /**
-     * 重置附属文件
+     * 重置附属文件(扩展名是jpg的预览图是和CR3一起上传的原件,不能删除)
      */
     function onDeleteExtraClick() {
         if (confirm("重置附属文件?")) {
-            $("#sql").val("delete from dfs_file where isExtra = 1;update dfs_file set state = 0 where storageId > 0 and isExtra = 0")
+            $("#sql").val("delete from dfs_file where isExtra = 1 and not (name = 'preview' and ext in ('jpg', 'jpeg'));update dfs_file set state = 0 where storageId > 0 and isExtra = 0")
             onExecClick()
         }
     }

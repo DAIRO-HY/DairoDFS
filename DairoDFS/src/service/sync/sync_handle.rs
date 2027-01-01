@@ -4,7 +4,7 @@ use crate::extension::number::NumberExtension;
 use crate::service::sync::sync_http::DOWNLOAD_CLIENT;
 use crate::service::sync::sync_info::SyncInfo;
 use crate::service::sync::{alias, table_data};
-use crate::service::{dfs_file_service, storage_service};
+use crate::service::{dfs_file_service, file_handle_service, storage_service};
 use crate::util::file_util;
 use serde_json::Value;
 use sqlx_context::DbContext;
@@ -176,7 +176,7 @@ pub async fn remap_dfs_file(ctx: &mut DbContext, parent_id: i64, storage_id: i64
 /// 添加用户文件之前,处理本机已经存在同名文件的情况
 /// 每台服务器都按同样的规则处理,结果一样:
 /// - 都是文件夹: 保留ID小的(先创建的),另一个文件夹下的内容移过来,它的ID记录为被合并
-/// - 都是附属文件: 保留ID小的
+/// - 都是附属文件: 保留ID小的,但是作为CR3预览图的JPG是上传的原件,优先保留
 /// - 都是文件: ID大的(比较新的)作为当前版本,另一个设置为历史版本
 /// - 一个是文件一个是文件夹: 无法同步,需要人工处理
 pub async fn dfs_file(ctx: &mut DbContext, info: &SyncInfo, row: &DfsFileRow) -> Result<DfsFileAction, String> {
@@ -204,7 +204,9 @@ pub async fn dfs_file(ctx: &mut DbContext, info: &SyncInfo, row: &DfsFileRow) ->
     }
     if row.storage_id > 0 && exists.storageId > 0 {
         if row.is_extra || exists.isExtra == 1 {
-            if row.id < exists.id {
+            let exists_is_jpg = exists.isExtra == 1 && file_handle_service::is_raw_jpg(&exists.name, &exists.ext);
+            let keep_row = if row.is_raw_jpg == exists_is_jpg { row.id < exists.id } else { row.is_raw_jpg };
+            if keep_row {
                 table_data::execute(ctx, "delete from dfs_file where id = ?", &[exists.id.into()]).await.map_err(err)?;
                 return Ok(DfsFileAction::Insert);
             }
@@ -377,6 +379,9 @@ pub struct DfsFileRow {
     pub name: String,
     pub storage_id: i64,
     pub is_extra: bool,
+
+    /// 是否作为CR3预览图的JPG(附属文件,上传的原件)
+    pub is_raw_jpg: bool,
     pub is_history: bool,
     pub is_deleted: bool,
 }
@@ -385,13 +390,15 @@ impl DfsFileRow {
     /// 从全量同步的数据中读取
     pub fn from_map(row: &serde_json::Map<String, Value>) -> Self {
         let int = |key: &str| row.get(key).and_then(|it| it.as_i64()).unwrap_or(0);
+        let text = |key: &str| row.get(key).and_then(|it| it.as_str()).unwrap_or_default();
         Self {
             id: int("id"),
             user_id: int("userId"),
             parent_id: int("parentId"),
-            name: row.get("name").and_then(|it| it.as_str()).unwrap_or_default().to_string(),
+            name: text("name").to_string(),
             storage_id: int("storageId"),
             is_extra: int("isExtra") == 1,
+            is_raw_jpg: int("isExtra") == 1 && file_handle_service::is_raw_jpg(text("name"), text("ext")),
             is_history: int("isHistory") == 1,
             is_deleted: row.get("deleteDate").is_some_and(|it| !it.is_null()),
         }
@@ -400,13 +407,16 @@ impl DfsFileRow {
     /// 从同步日志的insert语句参数中读取(参数顺序与dfs_file表的列顺序一致)
     pub fn from_params(params: &[Value]) -> Option<Self> {
         let int = |i: usize| params.get(i).and_then(|it| it.as_i64()).unwrap_or(0);
+        let name = params.get(3)?.as_str()?;
+        let ext = params.get(4).and_then(|it| it.as_str()).unwrap_or_default();
         Some(Self {
             id: params.first()?.as_i64()?,
             user_id: int(1),
             parent_id: int(2),
-            name: params.get(3)?.as_str()?.to_string(),
+            name: name.to_string(),
             storage_id: int(7),
             is_extra: int(10) == 1,
+            is_raw_jpg: int(10) == 1 && file_handle_service::is_raw_jpg(name, ext),
             is_history: int(11) == 1,
             is_deleted: params.get(12).is_some_and(|it| !it.is_null()),
         })

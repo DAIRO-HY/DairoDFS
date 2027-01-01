@@ -2,6 +2,7 @@
 //!
 //! - options:  账号的处理设置(哪些附属文件要生成)
 //! - image:    文件属性,缩略图、预览图、视频首帧图
+//! - raw_jpg:  RAW+JPEG模式拍摄的照片,上传的JPG作为CR3的预览图
 //! - video:    兼容版视频、流畅版视频
 //! - compat:   判断视频在手机上能不能直接播放
 //! - extra:    附属文件的读取和添加
@@ -12,11 +13,13 @@ mod compat;
 mod extra;
 mod image;
 mod options;
+mod raw_jpg;
 mod video;
 
 pub use backfill::reset_compat_progress;
 pub use image::{restore_capture_time, ORIGINAL_DATE, PREVIEW_FRAME_NAME};
 pub use options::HandleOptions;
+pub use raw_jpg::{copy as copy_raw_jpg, is_raw, is_raw_jpg};
 
 use crate::dao::dfs_file_dao;
 use crate::dao::dfs_file_dao::DfsFile;
@@ -80,9 +83,15 @@ async fn handle_all() {
             return;
         }
         for file in list {
+            if !exists(file.id).await {
+                //处理前面的文件时,可能已经成为CR3的预览图,或者已经被删除
+                continue;
+            }
             let start = Instant::now();
             let (state, msg) = match handle(&file).await {
-                Ok(_) => (1, format!("耗时:{:.1}秒", start.elapsed().as_secs_f64())),
+                //已经成为CR3的预览图,没有自己的记录了
+                Ok(false) => continue,
+                Ok(true) => (1, format!("耗时:{:.1}秒", start.elapsed().as_secs_f64())),
                 Err(e) => (2, e),
             };
             if let Err(e) = set_state(file.id, state, msg).await {
@@ -94,6 +103,11 @@ async fn handle_all() {
     }
 }
 
+/// 文件是否还在(读取失败时当作还在,由后面的处理报错)
+async fn exists(id: i64) -> bool {
+    !matches!(dfs_file_dao::select_one(&mut lib_db::get_context(), id).await, Err(sqlx::Error::RowNotFound))
+}
+
 async fn set_state(id: i64, state: i64, msg: String) -> Result<(), crate::web::biz_error::BizError> {
     let mut ctx = db::begin().await?;
     dfs_file_dao::set_state(&mut ctx, id, state, Some(msg)).await?;
@@ -101,11 +115,18 @@ async fn set_state(id: i64, state: i64, msg: String) -> Result<(), crate::web::b
 }
 
 /// 处理一个文件:属性总是生成,附属文件按账号的设置生成
-async fn handle(file: &DfsFile) -> Result<(), String> {
+/// - return 文件是否还在,上传的JPG成为CR3的预览图之后返回false
+async fn handle(file: &DfsFile) -> Result<bool, String> {
     let options = HandleOptions::load(file.userId).await?;
     let path = extra::storage_path(file).await?;
-    let mut preview = image::PreviewCache::default();
+    if raw_jpg::link_jpg(file, &path, &options).await? {
+        return Ok(false);
+    }
     image::make_property(file, &path).await?;
+
+    //有对应的JPG时作为CR3的预览图,后面就不会再从CR3里提取
+    raw_jpg::link_raw(file, &path, &options).await?;
+    let mut preview = image::PreviewCache::with(raw_jpg::read(file).await?);
     image::make_thumb(file, &path, &options, &mut preview).await?;
     image::make_preview(file, &path, &options, &mut preview).await?;
     image::make_preview_frame(file, &path, &options, &mut preview).await?;
@@ -113,5 +134,5 @@ async fn handle(file: &DfsFile) -> Result<(), String> {
     //先生成兼容版:视频不大时,兼容版同时作为流畅版
     video::make_compat(file, &path, &options).await?;
     video::make_smooth(file, &path, &options).await?;
-    Ok(())
+    Ok(true)
 }

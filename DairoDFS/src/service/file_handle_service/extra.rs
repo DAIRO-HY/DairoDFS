@@ -5,6 +5,7 @@ use crate::dao::{dfs_file_dao, storage_file_dao};
 use crate::db;
 use crate::service::{dfs_file_service, storage_service};
 use crate::util::{file_util, id_util};
+use sqlx_context::DbContext;
 use std::path::{Path, PathBuf};
 
 /// 文件的本地存储路径
@@ -36,7 +37,12 @@ pub async fn reuse(file: &DfsFile, name: &str) -> Result<bool, String> {
     else {
         return Ok(false);
     };
-    add(file, name, exists.storageId, exists.size, exists.contentType.as_deref().unwrap_or_default()).await?;
+
+    //扩展名一起带上:是上传的JPG时,新的记录也要当作原件保留
+    let mut ctx = db::begin().await.map_err(|e| e.to_string())?;
+    let content_type = exists.contentType.as_deref().unwrap_or_default();
+    insert(&mut ctx, file, name, &exists.ext, exists.storageId, exists.size, content_type).await?;
+    db::commit(ctx).await.map_err(|e| e.to_string())?;
     Ok(true)
 }
 
@@ -56,11 +62,28 @@ pub async fn add_video(file: &DfsFile, name: &str, path: &Path) -> Result<(), St
 
 /// 添加附属文件
 pub async fn add(file: &DfsFile, name: &str, storage_id: i64, size: i64, content_type: &str) -> Result<(), String> {
+    let mut ctx = db::begin().await.map_err(|e| e.to_string())?;
+    insert(&mut ctx, file, name, "", storage_id, size, content_type).await?;
+    db::commit(ctx).await.map_err(|e| e.to_string())
+}
+
+/// 在事务里添加附属文件
+/// - ext 扩展名,程序生成的附属文件为空,上传的JPG作为CR3的预览图时是jpg或jpeg
+pub async fn insert(
+    ctx: &mut DbContext,
+    file: &DfsFile,
+    name: &str,
+    ext: &str,
+    storage_id: i64,
+    size: i64,
+    content_type: &str,
+) -> Result<(), String> {
     let extra = DfsFile {
         id: id_util::id(),
         userId: file.userId,
         parentId: file.id,
         name: name.to_string(),
+        ext: ext.to_string(),
         size,
         contentType: Some(content_type.to_string()),
         storageId: storage_id,
@@ -69,8 +92,7 @@ pub async fn add(file: &DfsFile, name: &str, storage_id: i64, size: i64, content
         state: 1,
         ..Default::default()
     };
-    let mut ctx = db::begin().await.map_err(|e| e.to_string())?;
-    dfs_file_service::check_storage(&mut ctx, storage_id).await.map_err(|_| "存储文件不存在".to_string())?;
-    dfs_file_dao::insert(&mut ctx, &extra).await.map_err(|e| e.to_string())?;
-    db::commit(ctx).await.map_err(|e| e.to_string())
+    dfs_file_service::check_storage(ctx, storage_id).await.map_err(|_| "存储文件不存在".to_string())?;
+    dfs_file_dao::insert(&mut *ctx, &extra).await.map_err(|e| e.to_string())?;
+    Ok(())
 }

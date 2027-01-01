@@ -9,10 +9,10 @@ use crate::{db, system_config};
 use std::path::Path;
 
 /// 缩略图的附属文件名
-const THUMB_NAME: &str = "thumb";
+pub const THUMB_NAME: &str = "thumb";
 
 /// 图片预览图的附属文件名
-const PREVIEW_NAME: &str = "preview";
+pub const PREVIEW_NAME: &str = "preview";
 
 /// 视频首帧图(和视频一样的尺寸)的附属文件名,在线生成各种尺寸的缩略图时使用
 pub const PREVIEW_FRAME_NAME: &str = "preview-frame";
@@ -29,6 +29,11 @@ pub const ORIGINAL_DATE: &str = "originalDate";
 pub struct PreviewCache(Option<Option<Vec<u8>>>);
 
 impl PreviewCache {
+
+    /// 使用指定的图片,不从原文件里取
+    pub fn with(jpg: Option<Vec<u8>>) -> Self {
+        Self(jpg.map(Some))
+    }
 
     /// 获取预览图,不能生成预览图的文件返回None
     async fn get(&mut self, file: &DfsFile, path: &Path) -> Result<Option<Vec<u8>>, String> {

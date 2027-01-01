@@ -55,6 +55,14 @@ pub async fn get_info(path: &Path) -> Result<ImageInfo, String> {
     Ok(info)
 }
 
+/// 获取EXIF里的拍摄时间(相机上的时间,原样返回,如 2024:07:14 16:38:52),没有时返回空字符串
+/// 判断CR3和JPG是不是同一次拍摄时使用:CR3的CreateDate可能带时区,JPG的不带,
+/// 换算成时间戳之后,服务器和相机的时区不一样时会不相等,所以直接比较EXIF里的内容
+pub async fn capture_time(path: &Path) -> Result<String, String> {
+    let data = shell_util::exec(&media::exiftool(), ["-s3".as_ref(), "-ExifIFD:DateTimeOriginal".as_ref(), path.as_os_str()]).await?;
+    Ok(String::from_utf8_lossy(&data).trim().to_string())
+}
+
 /// 从RAW图片中提取内嵌的JPEG预览图,并按照拍摄方向转正
 pub async fn to_jpg(path: &Path) -> Result<Vec<u8>, String> {
     let exiftool = media::exiftool();

@@ -83,6 +83,16 @@ async fn delete_self_and_extra(ctx: &mut DbContext, file: &DfsFile, now: i64) ->
     add_delete(ctx, file.id, now).await
 }
 
+/// 彻底删除一个文件和它的附属文件,不包括历史版本(上传的JPG成为CR3的预览图之后,删除JPG自己的记录时使用)
+pub async fn delete_one(ctx: &mut DbContext, file: &DfsFile) -> Result<(), BizError> {
+    delete_self_and_extra(ctx, file, time_util::current_millis()).await
+}
+
+/// 彻底删除一个附属文件(附属文件被替换时使用)
+pub async fn delete_extra(ctx: &mut DbContext, id: i64) -> Result<(), BizError> {
+    add_delete(ctx, id, time_util::current_millis()).await
+}
+
 /// 将文件记录移到彻底删除表
 async fn add_delete(ctx: &mut DbContext, id: i64, now: i64) -> Result<(), BizError> {
     dfs_file_delete_dao::insert_from_dfs_file(&mut *ctx, id, now).await?;

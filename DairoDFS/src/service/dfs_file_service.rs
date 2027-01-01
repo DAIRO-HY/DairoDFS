@@ -1,5 +1,6 @@
 use crate::dao::dfs_file_dao;
 use crate::dao::dfs_file_dao::DfsFile;
+use crate::service::file_handle_service;
 use crate::util::{file_util, id_util, time_util};
 use crate::web::biz_error::BizError;
 use crate::{biz_error, biz_errorf};
@@ -251,6 +252,8 @@ pub async fn copy_one(
     creator_id: Option<i64>,
 ) -> Result<(), BizError> {
     if source.storageId > 0 {
+        let source_id = source.id;
+        let is_raw = file_handle_service::is_raw(&source.ext);
         let file = DfsFile {
             userId: target_user_id,
             parentId: target_parent_id,
@@ -264,7 +267,11 @@ pub async fn copy_one(
             creatorId: creator_id,
             ..Default::default()
         };
-        add_file(ctx, file, is_over_write).await?;
+        let file_id = add_file(ctx, file, is_over_write).await?;
+        if is_raw {
+            //作为预览图的JPG是上传的原件,不能重新生成,必须一起复制
+            file_handle_service::copy_raw_jpg(ctx, source_id, file_id).await?;
+        }
         return Ok(());
     }
     let folder_id = match dfs_file_dao::select_by_parent_id_and_name(&mut *ctx, target_user_id, target_parent_id, &name).await? {

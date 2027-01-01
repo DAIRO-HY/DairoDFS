@@ -174,7 +174,7 @@ update dfs_file set parentId = :parent_id, name = :name where id = :id;
 
 -- ------------------------------
 
--- 获取某个用户指定MD5的文件
+-- 获取某个用户指定MD5的文件,包括作为CR3预览图的JPG(附属文件,上传的原件)
 -- @name select_by_md5
 -- @param user_id:i64
 -- @param md5:String
@@ -183,7 +183,7 @@ select * from dfs_file
 where storageId = (select id from storage_file where md5 = :md5)
   and userId = :user_id
   and isHistory = 0
-  and isExtra = 0
+  and (isExtra = 0 or (name = 'preview' and ext in ('jpg', 'jpeg')))
   and deleteDate is null;
 
 -- ------------------------------
