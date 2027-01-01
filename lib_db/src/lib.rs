@@ -12,7 +12,7 @@ use std::time::Duration;
 struct Assets;
 
 // VERSION 数据库版本号
-const VERSION: i32 = 7;
+const VERSION: i32 = 8;
 
 /// 数据库文件名
 pub const DB_FILE_NAME: &str = "dairo-dfs2.sqlite";
@@ -208,6 +208,10 @@ async fn upgrade() -> Result<(), Box<dyn Error>> {
             }
             sqlx::raw_sql(UPGRADE_V7).execute(&mut *tx).await?;
             tx.commit().await?;
+        }
+        if version < 8 {
+            //版本8:子账户可以限制App功能模式,已有的账号为所有
+            add_column_if_absent(&mut *conn, "user", "appModes", "INTEGER NOT NULL default 0").await?;
         }
     }
 

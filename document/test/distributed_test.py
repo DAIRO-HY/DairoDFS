@@ -365,6 +365,7 @@ def scenario_realtime(a, b):
         ("彻底删除", lambda: (a.ok("DELETE", "/api/files/delete", {"ids": a.file_id("/实时/a.txt")}), a.ok("DELETE", "/api/trash/delete", {"ids": trash_id(a, "a.txt")}))),
         ("新建分享", lambda: a.ok("POST", "/api/files/share", {"ids": fid, "endDateTime": 0, "pwd": "1234"})),
         ("删除分享", lambda: a.ok("DELETE", "/api/my_share/delete", {"ids": [it["id"] for it in a.ok("GET", "/api/my_share/list")][:1]})),
+        ("修改子账户App功能模式", lambda: a.ok("POST", "/api/sub_account/edit", {"id": kid_id(a), "name": "kid", "state": 1, "appModes": 2, "paths": ["/照片"], "perms": [1]})),
         ("修改子账户授权", lambda: a.ok("POST", "/api/sub_account/edit", {"id": kid_id(a), "name": "kid", "state": 1, "paths": ["/照片", "/实时"], "perms": [1, 3]})),
         ("修改昵称", lambda: a.ok("PUT", "/api/mine/nickname", {"nickname": "爸爸"})),
         ("上传头像", lambda: avatar(a)),

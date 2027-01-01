@@ -53,6 +53,22 @@ pub mod perm {
     }
 }
 
+/// App功能模式
+/// 只决定App里显示哪种界面,能访问哪些文件由授权的文件夹决定
+pub mod app_mode {
+    // 所有模式都可以使用,以后增加新的模式时也包括在内
+    pub const ALL: i64 = 0;
+
+    // 文件模式
+    pub const FILE: i64 = 1;
+
+    // 相册模式
+    pub const ALBUM: i64 = 2;
+
+    // 可以设置的值,增加新的模式时加在这里
+    pub const VALUES: [i64; 3] = [ALL, FILE, ALBUM];
+}
+
 /// 当前登录用户对主账户文件的访问范围,主账户不受限制
 /// 权限从授权的文件夹往下继承,有多层授权时离文件最近的授权生效
 pub struct Scope {

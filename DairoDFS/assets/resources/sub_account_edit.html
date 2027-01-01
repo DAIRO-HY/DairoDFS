@@ -38,6 +38,17 @@
             </div>
         </div>
         <div class="row mt-2">
+            <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">App功能模式</label>
+            <div class="col-sm-9 col-xl-10">
+                <select class="form-select w-auto" name="appModes">
+                    <option value="0">所有</option>
+                    <option value="1">文件模式</option>
+                    <option value="2">相册模式</option>
+                </select>
+                <div class="form-text">选择“所有”时可以在App里切换模式,选择其中一种时,登录App后直接进入该模式,不能切换。能看到哪些文件由下面的授权文件夹决定。</div>
+            </div>
+        </div>
+        <div class="row mt-2">
             <label class="col-sm-3 col-xl-2 col-form-label text-sm-end">创建日期</label>
             <div class="col-sm-9 col-xl-10">
                 <input class="form-control" name="date" style="max-width: 170px" autocomplete="off" disabled>

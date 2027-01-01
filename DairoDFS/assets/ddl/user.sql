@@ -17,5 +17,6 @@ CREATE TABLE user
     handleThumb       INTEGER      NOT NULL default 1, -- 上传的文件是否生成缩略图、预览图、视频首帧图 0:否 1:是
     handleSmoothVideo INTEGER      NOT NULL default 1, -- 是否生成流畅版视频(比1280大的视频缩小到1280、实况照片的视频) 0:否 1:是
     handleCompatVideo INTEGER      NOT NULL default 1, -- 是否将手机原生播放不了的视频转成兼容版(mp4,分辨率不变) 0:否 1:是
-    videoCodec        VARCHAR(8)   NOT NULL default 'h265' -- 转码使用的视频编码 h264 h265
+    videoCodec        VARCHAR(8)   NOT NULL default 'h265', -- 转码使用的视频编码 h264 h265
+    appModes          INTEGER      NOT NULL default 0 -- 子账户的App功能模式 0:所有 1:文件模式 2:相册模式
 );

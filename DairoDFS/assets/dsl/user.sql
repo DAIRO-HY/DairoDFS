@@ -156,3 +156,11 @@ update user set avatar = :avatar where id = :id;
 -- @param handle_compat_video:i64
 -- @param video_codec:String
 update user set handleThumb = :handle_thumb, handleSmoothVideo = :handle_smooth_video, handleCompatVideo = :handle_compat_video, videoCodec = :video_codec where id = :id;
+
+-- ------------------------------
+
+-- 设置子账户的App功能模式
+-- @name set_app_modes
+-- @param id:i64
+-- @param app_modes:i64
+update user set appModes = :app_modes where id = :id;

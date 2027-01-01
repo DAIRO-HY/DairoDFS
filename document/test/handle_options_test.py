@@ -517,7 +517,7 @@ def test_upgrade(old_exe, new_exe, media):
         dfs.start()
         dfs.login()
         con = dfs.db()
-        check("数据库版本是7", con.execute("pragma user_version").fetchone()[0] == 7)
+        check("数据库版本是8", con.execute("pragma user_version").fetchone()[0] == 8)
         check("不处理的账号:全部关闭", user_row(con, "music") == (0, 0, 0, "h265"), user_row(con, "music"))
         check("处理的账号:全部开启", user_row(con, "admin") == (1, 1, 1, "h265"), user_row(con, "admin"))
         check("handleFile列还在(升级前的同步日志要用)",

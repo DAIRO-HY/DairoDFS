@@ -2,7 +2,7 @@ use crate::dao::{sub_account_grant_dao, user_dao};
 use crate::extension::number::NumberExtension;
 use crate::extension::string::StringExtension;
 use crate::service::operate_log_service::{self, op};
-use crate::service::sub_account_service::{self, perm};
+use crate::service::sub_account_service::{self, app_mode, perm};
 use crate::service::{dfs_file_service, user_service};
 use crate::web::biz_error::BizError;
 use crate::web::filter::auth::LoginUser;
@@ -24,6 +24,7 @@ pub async fn list(login: Ext<LoginUser>) -> Result<Vec<model::SubAccountList>, B
             nickname: it.nickname.unwrap_or_default(),
             avatar: it.avatar.unwrap_or_default(),
             state: it.state,
+            app_modes: it.appModes,
             date: it.date.date_format(),
             grant_count,
         });
@@ -38,6 +39,7 @@ pub async fn detail(login: Ext<LoginUser>, id: i64) -> Result<model::SubAccountD
     if id == 0 {
         return Ok(model::SubAccountDetail {
             state: 1,
+            app_modes: app_mode::ALL,
             ..Default::default()
         });
     }
@@ -64,6 +66,7 @@ pub async fn detail(login: Ext<LoginUser>, id: i64) -> Result<model::SubAccountD
         nickname: user.nickname.unwrap_or_default(),
         avatar: user.avatar.unwrap_or_default(),
         state: user.state,
+        app_modes: user.appModes,
         date: user.date.date_format(),
         grants,
     })
@@ -72,6 +75,7 @@ pub async fn detail(login: Ext<LoginUser>, id: i64) -> Result<model::SubAccountD
 /// 添加或修改子账户
 /// - id 子账户ID,0表示新增
 /// - pwd 密码,修改时为空表示不修改
+/// - app_modes App功能模式 0:所有 1:文件模式 2:相册模式,没有传时新增的子账户为所有,已有的子账户不修改
 /// - paths 授权的文件夹路径,和perms一一对应
 /// - perms 权限,可以组合 1:浏览 2:打开/下载 4:上传 8:修改 16:删除 32:彻底删除 64:分享
 #[POST("/api/sub_account/edit")]
@@ -82,6 +86,7 @@ pub async fn edit(
     pwd: Option<String>,
     nickname: Option<String>,
     state: i64,
+    app_modes: Option<i64>,
     paths: Vec<String>,
     perms: Vec<i64>,
 ) -> Result<i64, BizError> {
@@ -100,6 +105,9 @@ pub async fn edit(
     }
     if state != 0 && state != 1 {
         return Err(BizError::field("state", "用户状态不正确"));
+    }
+    if app_modes.is_some_and(|it| !app_mode::VALUES.contains(&it)) {
+        return Err(BizError::field("appModes", "App功能模式不正确"));
     }
     if paths.len() != perms.len() {
         return Err(BizError::param("perms", "授权的文件夹和权限数量不一致"));
@@ -135,6 +143,7 @@ pub async fn edit(
         "name": name,
         "nickname": nickname,
         "state": state,
+        "appModes": app_modes,
         "pwdChanged": pwd.is_some(),
         "grants": grant_log,
     });
@@ -142,10 +151,13 @@ pub async fn edit(
         let Some(pwd) = pwd else {
             return Err(BizError::field("pwd", "密码必填"));
         };
-        user_service::add_sub(&mut ctx, login.id, name, pwd.md5(), nickname, state).await?
+        user_service::add_sub(&mut ctx, login.id, name, pwd.md5(), nickname, state, app_modes.unwrap_or(app_mode::ALL)).await?
     } else {
         sub_account_service::select_own(&mut ctx, login.id, id).await?;
         user_dao::update_sub(&mut ctx, id, name, nickname, state).await?;
+        if let Some(app_modes) = app_modes {
+            user_dao::set_app_modes(&mut ctx, id, app_modes).await?;
+        }
         if let Some(pwd) = &pwd {
             user_dao::set_pwd(&mut ctx, id, pwd.md5()).await?;
         }
@@ -239,6 +251,9 @@ pub mod model {
         // 状态 0:禁用 1:正常
         pub state: i64,
 
+        // App功能模式 0:所有 1:文件模式 2:相册模式
+        pub app_modes: i64,
+
         // 创建日期
         pub date: String,
 
@@ -264,6 +279,9 @@ pub mod model {
 
         // 状态 0:禁用 1:正常
         pub state: i64,
+
+        // App功能模式 0:所有 1:文件模式 2:相册模式
+        pub app_modes: i64,
 
         // 创建日期
         pub date: String,

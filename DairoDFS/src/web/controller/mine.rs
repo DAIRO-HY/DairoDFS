@@ -12,6 +12,7 @@ use std::path::Path;
 use crate::dao::storage_file_dao;
 use crate::extension::string::StringExtension;
 use crate::service::storage_service;
+use crate::service::sub_account_service::app_mode;
 use crate::util::id_util;
 use crate::util::media;
 use crate::util::media::image_util;
@@ -35,6 +36,7 @@ pub async fn info(login: Ext<LoginUser>) -> Result<model::MineInfo, BizError> {
         encryption_key: user.encryptionKey.unwrap_or_default(),
         is_admin: login.is_admin,
         is_sub: login.is_sub,
+        app_modes: if login.is_sub { user.appModes } else { app_mode::ALL },
         nickname: user.nickname.unwrap_or_default(),
         avatar: user.avatar.unwrap_or_default(),
     })
@@ -195,6 +197,9 @@ pub mod model {
 
         // 是否子账户
         pub is_sub: bool,
+
+        // App功能模式 0:所有 1:文件模式 2:相册模式,主账户总是0
+        pub app_modes: i64,
 
         // 昵称
         pub nickname: String,

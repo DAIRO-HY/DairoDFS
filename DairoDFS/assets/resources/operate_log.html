@@ -66,7 +66,7 @@
      */
     const DETAIL_NAMES = {
         name: "名称", target: "目标文件夹", overWrite: "覆盖", size: "大小", md5: "MD5", contentType: "文件类型",
-        extra: "附属文件", shareId: "分享ID", from: "来源", nickname: "昵称", state: "状态", pwdChanged: "修改了密码",
+        extra: "附属文件", shareId: "分享ID", from: "来源", nickname: "昵称", state: "状态", appModes: "App功能模式", pwdChanged: "修改了密码",
         grants: "授权", subId: "子账户ID"
     }
 
@@ -167,6 +167,8 @@
                 value = value ? "是" : "否"
             } else if (key === "state") {
                 value = value === 1 ? "启用" : "禁用"
+            } else if (key === "appModes" && value != null) {
+                value = ({1: "文件模式", 2: "相册模式"})[value] ?? "所有"
             }
             return escapeHtml((DETAIL_NAMES[key] || key) + ":" + (value ?? ""))
         }).join("<br>")

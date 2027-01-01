@@ -2,6 +2,7 @@ use crate::dao::dfs_file_dao::DfsFile;
 use crate::dao::user_dao::User;
 use crate::dao::{dfs_file_dao, user_dao, user_token_dao};
 use crate::service::file_handle_service::HandleOptions;
+use crate::service::sub_account_service::app_mode;
 use crate::util::{id_util, time_util};
 use sqlx_context::DbContext;
 
@@ -24,6 +25,7 @@ pub async fn add(
         state,
         date: time_util::current_millis(),
         handleFile: 1,
+        appModes: app_mode::ALL,
         ..Default::default()
     };
     handle_options.apply_to(&mut user);
@@ -42,6 +44,7 @@ pub async fn add(
 
 /// 添加一个子账户,子账户没有自己的根目录,使用主账户授权的文件夹
 /// - pwd 已经做过MD5的密码
+/// - app_modes App功能模式
 pub async fn add_sub(
     ctx: &mut DbContext,
     parent_id: i64,
@@ -49,6 +52,7 @@ pub async fn add_sub(
     pwd: String,
     nickname: Option<String>,
     state: i64,
+    app_modes: i64,
 ) -> Result<i64, sqlx::Error> {
     let mut user = User {
         id: id_util::id(),
@@ -59,6 +63,7 @@ pub async fn add_sub(
         parentId: parent_id,
         nickname,
         handleFile: 1,
+        appModes: app_modes,
         ..Default::default()
     };
 
