@@ -216,10 +216,6 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 9px;
-    background: #0B8F83;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
 }
 .brand-name { font-size: 16px; font-weight: 700; letter-spacing: .5px; line-height: 20px; }
@@ -395,10 +391,7 @@ body {
     width: 64px;
     height: 64px;
     border-radius: 16px;
-    background: #0B8F83;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     box-shadow: 0 0 32px rgba(59, 130, 246, .35);
     margin: 0 auto;
 }
